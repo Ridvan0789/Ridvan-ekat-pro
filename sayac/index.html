@@ -174,17 +174,18 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
 .wire-item .result-tag{font-size:11px;font-weight:800;color:#a4242f;flex:none}
 .wire-item.feedback-unknown .result-tag{color:#795109}
 #quickCheck{background:#1261c4;color:#fff;border-color:#1261c4;min-height:42px}
+.tedas-reference{margin-bottom:12px}.tedas-reference summary{font-weight:750;cursor:pointer}.tedas-table{overflow-x:auto}.tedas-table table{width:100%;border-collapse:collapse;font-size:13px}.tedas-table th,.tedas-table td{padding:7px 5px;border-bottom:1px solid #dbe3ed;text-align:center}.tedas-table thead{background:#eaf0f8}.board:not(.photo-mode) #p-aux:after{content:'';position:absolute;left:50%;top:50%;width:clamp(100px,36vw,245px);height:5px;transform:translate(-50%,-50%);background:#dfbd29;z-index:-1;border-radius:3px;pointer-events:none}.board.photo-mode #p-m10 .p-label,.board.photo-mode #p-aux .p-label{display:block;background:#fff9dd;color:#263344;font-size:11px}.board.photo-mode #p-m10,.board.photo-mode #p-aux{border-style:dashed;background:var(--port)}.board.photo-mode #p-m10.connected,.board.photo-mode #p-aux.connected{background:var(--wire)}
 </style>
 </head>
 <body>
 <header class="top"><div class="mark">ϟ</div><div><strong>Rıdvan EKAT</strong><small>Üç fazlı sayaç bağlantı simülatörü</small></div><div class="tag">Sanal deney seti</div></header>
-<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html" aria-current="page">Akım trafosu (AT)</a><a class="gt-nav" href="gerilim.html">Gerilim trafosu (GT) · 34,5 kV</a></nav>
+<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html?v=tedas104" aria-current="page">Akım trafosu (AT)</a><a class="gt-nav" href="gerilim.html?v=tedas104">Gerilim trafosu (GT) · 34,5 kV</a></nav>
 <main>
 <section class="card">
 <div class="toolbar">
  <div class="row spread"><div class="mode" role="group" aria-label="Kablo işlemi"><button id="connectMode" class="active" aria-pressed="true">＋ Kablo tak</button><button id="removeMode" aria-pressed="false">− Kablo sök</button></div><button id="undo" disabled>Geri al</button><button id="clear" class="danger">Tümünü sök</button></div>
  <div class="row swatches"><span>Kablo rengi:</span><button class="swatch chosen" aria-label="Kırmızı" title="Kırmızı" style="--c:#ca273c" data-color="#ca273c"></button><button class="swatch" aria-label="Siyah" title="Siyah" style="--c:#17202c" data-color="#17202c"></button><button class="swatch" aria-label="Mavi" title="Mavi" style="--c:#246dd6" data-color="#246dd6"></button><button class="swatch" aria-label="Yeşil" title="Yeşil" style="--c:#26834f" data-color="#26834f"></button><button class="swatch" aria-label="Sarı" title="Sarı" style="--c:#dba708" data-color="#dba708"></button></div>
- <div class="view-choice" aria-label="Pano görünümü"><button id="diagramView" class="active" aria-pressed="true">Çizim pano</button><button id="photoView" aria-pressed="false">Gerçek pano</button><small id="viewHint" hidden>Gerçek panoyu sağa sola kaydırabilirsin.</small></div>
+ <div class="view-choice" aria-label="Pano görünümü"><button id="diagramView" class="active" aria-pressed="true">Çizim pano</button><button id="photoView" aria-pressed="false">Gerçek pano</button><small id="viewHint" hidden>Gerçek panoyu sağa sola kaydırabilirsin. 11 ve toprak barası kitap şemasına ait sanal işaretlerdir.</small></div>
 </div>
 <div class="row" style="padding:0 12px 10px"><button id="quickCheck" class="primary" style="width:100%">Bağlantıyı kontrol et</button></div>
 <div class="notice" id="status" role="status">İlk klemense dokun, ardından ikinci klemense dokun.</div>
@@ -215,13 +216,13 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
 </section>
 <aside class="sidebar">
  <div class="card side-card"><h2 class="side-title">Bağlantılar</h2><p class="side-muted">Her iki uç seçildiğinde kablo oluşturulur.</p><div class="stateline"><div><span id="count" class="counter">0</span> kablo</div><span class="pill" id="modeLabel">Alıştırma</span></div><div id="wireList" class="wire-list"><div class="empty">Henüz bağlantı yok.</div></div></div>
- <div class="card side-card photo-card" id="photoCard"><details id="photoDetails"><summary>Doğru bağlantı fotoğrafı</summary><img src="dogru-baglanti.webp" alt="Kullanıcının doğru bağlantı olarak verdiği sayaç deney panosu fotoğrafı" loading="lazy"><a href="dogru-baglanti.webp" target="_blank" rel="noopener">Fotoğrafı tam boy aç</a><p class="side-muted">Fotoğrafı inceleyip eğitmeninin onayladığı kablo bağlantılarını sanal panoda kur ve referans olarak kaydet.</p></details></div>
+ <div class="card side-card photo-card" id="photoCard"><details id="tedasDetails" class="tedas-reference"><summary>TEDAŞ s. 104 — bağlantı referansı</summary><p class="side-muted">Sanal eğitim için kitap şemasının uç özeti.</p><div class="tedas-table"><table><thead><tr><th>Faz</th><th>AT S1</th><th>Gerilim</th><th>AT S2</th></tr></thead><tbody><tr><th>L1</th><td>1</td><td>L1 → 2</td><td>3</td></tr><tr><th>L2</th><td>4</td><td>L2 → 5</td><td>6</td></tr><tr><th>L3</th><td>7</td><td>L3 → 8</td><td>9</td></tr></tbody></table></div><p class="side-muted">AT: P1 faz girişi, P2 yük tarafı. Sayaç 11 nötr (N); nötr ile koruma barası ayrı düğümlerdir. Üç AT S2 ucu ortak koruma barasına bağlıdır.</p></details><details id="photoDetails"><summary>Önceki eğitim panosu fotoğrafı</summary><img src="dogru-baglanti.webp" alt="Kullanıcının doğru bağlantı olarak verdiği sayaç deney panosu fotoğrafı" loading="lazy"><a href="dogru-baglanti.webp" target="_blank" rel="noopener">Fotoğrafı tam boy aç</a><p class="side-muted">Fotoğrafı inceleyip eğitmeninin onayladığı kablo bağlantılarını sanal panoda kur ve referans olarak kaydet.</p></details></div>
  <div class="card side-card"><h2 class="side-title">Sınav ve kontrol</h2><p class="side-muted">Şalter açılınca bağlantılar seçili cevap anahtarıyla karşılaştırılır.</p>
- <div class="field"><label for="referenceMode">Cevap anahtarı</label><select id="referenceMode"><option value="standard">Şemaya göre hazır anahtar</option><option value="personal">Kendi referansım</option></select></div>
+ <div class="field"><label for="referenceMode">Cevap anahtarı</label><select id="referenceMode"><option value="standard">TEDAŞ s. 104 — AT şeması</option><option value="personal">Kendi referansım</option></select></div>
  <div class="field" id="scenarioField"><label for="scenario">Alıştırma yükü</label><select id="scenario"><option value="400">400 V — 3 faz + N</option><option value="meter">Sadece sayaç — yük yok</option><option value="2201">220 V — L1 + N</option><option value="2202">220 V — L2 + N</option><option value="2203">220 V — L3 + N</option><option value="4002201">400 V + 220 V L1</option><option value="all">400 V + tüm 220 V yükleri</option></select></div>
- <p class="source-line" id="standardSources">Şema: <a href="https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Da%C4%9F%C4%B1t%C4%B1m%20Panolar%C4%B1.pdf#page=12" target="_blank" rel="noopener">MEB Dağıtım Panoları</a> · <a href="https://www.makel.com.tr/Download/files/kombi-elektronik-elektrik-sayaci-montaj-ve-kullanim-kilavuzu_9922283514.pdf#page=17" target="_blank" rel="noopener">Makel 5010</a></p>
+ <p class="source-line" id="standardSources">Kaynak: Kullanıcının gönderdiği TEDAŞ Elektrik Sayaçları, s. 104 (AT). <a href="https://meslek.meb.gov.tr/upload/dersmateryali/pdf/EET2024PA1113.pdf" target="_blank" rel="noopener">MEB eğitim materyali</a></p>
  <div class="reference" id="reference">Referans henüz kaydedilmedi.</div><div class="actions"><button id="saveRef">Mevcut bağlantıları referans yap</button><button id="exam">Sınav başlat</button><button class="primary" id="check">Bağlantıları kontrol et</button><button id="cancelExam" hidden>Sınavı bitir</button></div><div class="result" id="result" role="status"></div><label class="audio-row"><input type="checkbox" id="soundToggle" checked> Patlama sesi</label><div class="actions"><button id="effectDemo">Patlama efektini dene</button></div></div>
- <div class="safety"><strong>Yalnızca eğitim amaçlı.</strong> Bu pano fotoğraftan esinlenen görsel bir alıştırmadır; gerçek elektrik devresini hesaplamaz ve fiziksel bağlantı doğruluğunu onaylamaz. Hazır kontrol, şemadaki sayaç ve seçili yük uçlarının sanal bağlantılarını karşılaştırır; toprak bağlantısının doğruluğu hazır anahtarda değerlendirilmediği için gerçek elektriksel güvenliğe dair onay vermez. Patlama bir oyun efektidir; yanlış veya eksik bağlantının gerçek dünyada mutlaka patlayacağı anlamına gelmez.</div>
+ <div class="safety"><strong>Yalnızca sanal eğitim.</strong> Kontrol, TEDAŞ s. 104'teki örneğin sanal elektriksel bağlantılarını karşılaştırır. Renkler kitap şemasını temsil eder; gerçek tesisat renk standardı değildir. Fotoğrafın fiziksel klemensleri ve koruma devreleri doğrulanmamıştır. Gerçek bağlantı veya enerjilendirme talimatı değildir. Akım trafosunun enerjili sekonderi açık bırakılmamalıdır. Patlama yalnızca oyun efektidir.</div>
 </aside>
 </main>
 <script>
@@ -229,27 +230,28 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
 const $=id=>document.getElementById(id);
 const ports=[];
 const add=(id,label,x,y,color,full,upper=false)=>ports.push({id,label,x,y,color,full,upper});
-const phaseColors=['#c82940','#2d63ac','#28975e','#dfbd29'];
+const phaseColors=['#c82940','#17202c','#246dd6','#26834f'];
 ['L1','L2','L3','N'].forEach((l,i)=>add('out'+l,l,19+i*20.5,42.1,phaseColors[i],'Şalter '+l));
-for(let i=1;i<=10;i++) add('m'+i,String(i),9.5+(i-1)*9,54.25,i===10?'#e1c53b':phaseColors[Math.floor((i-1)/3)],'Sayaç '+i);
+for(let i=1;i<=10;i++) add('m'+i,String(i===10?11:i),9.5+(i-1)*9,54.25,i===10?phaseColors[3]:phaseColors[Math.floor((i-1)/3)],'Sayaç '+(i===10?11:i));
 for(let i=1;i<=3;i++){
  const base=8.9+(i-1)*31;
- add('ct'+i+'p1','P1',base,68.1,'#bc374a','CT L'+i+' P1');
- add('ct'+i+'p2','P2',base+20.5,68.1,'#3e4751','CT L'+i+' P2');
- add('ct'+i+'s1','S1',base,78.6,'#bc374a','CT L'+i+' S1');
- add('ct'+i+'s2','S2',base+20.5,78.6,'#3e4751','CT L'+i+' S2');
+ add('ct'+i+'p1','P1',base,68.1,phaseColors[i-1],'CT L'+i+' P1');
+ add('ct'+i+'p2','P2',base+20.5,68.1,phaseColors[i-1],'CT L'+i+' P2');
+ add('ct'+i+'s1','S1',base,78.6,phaseColors[i-1],'CT L'+i+' S1');
+ add('ct'+i+'s2','S2',base+20.5,78.6,phaseColors[i-1],'CT L'+i+' S2');
 }
 ['L1','L2','L3','N'].forEach((l,i)=>add(l==='N'?'load400N':'load3'+l,l,9.8+i*6.3,92.35,phaseColors[i],'400 V '+l));
 for(let i=1;i<=3;i++){let base=39.3+(i-1)*20;add('load'+i+'L','L'+i,base,92.35,phaseColors[i-1],'220 V L'+i);add('load'+i+'N','N',base+9.7,92.35,phaseColors[3],'220 V L'+i+' N');}
-add('aux','Toprak',94.5,74.5,'#e1c53b','AT toprak bağlantı ucu');
+add('aux','Toprak barası',50,84.1,'#dfbd29','Sanal koruma topraklaması barası',true);
 const photoPoints={outL1:[95,792],outL2:[141,792],outL3:[186,792],outN:[233,792],
 m1:[350,785],m2:[394,785],m3:[438,785],m4:[482,785],m5:[526,785],m6:[568,785],m7:[612,785],m8:[655,785],m9:[699,785],m10:[742,785],
 ct1p1:[248,1189],ct1p2:[382,1187],ct1s1:[296,1271],ct1s2:[339,1271],
 ct2p1:[465,1187],ct2p2:[597,1185],ct2s1:[510,1268],ct2s2:[552,1268],
-ct3p1:[679,1183],ct3p2:[812,1182],ct3s1:[723,1266],ct3s2:[764,1266],aux:[805,1265],
+ct3p1:[679,1183],ct3p2:[812,1182],ct3s1:[723,1266],ct3s2:[764,1266],aux:[940,1292],
 load3L1:[277,1404],load3L2:[306,1403],load3L3:[334,1403],load400N:[307,1428],
 load1L:[443,1401],load1N:[469,1401],load2L:[612,1399],load2N:[640,1399],load3L:[781,1396],load3N:[807,1396]};
  // The legacy L3 single-phase neutral has a distinct identifier from the new three-phase neutral.
+// m10 is the legacy saved identifier for the tenth simulated point, labelled 11 in TEDAŞ.
 const byId=Object.fromEntries(ports.map(p=>[p.id,p]));
 const KEY='ridvan-ekat-lab-v1';
 const validWire=w=>w&&byId[w.a]&&byId[w.b]&&w.a!==w.b&&typeof w.color==='string'&&/^#[0-9a-f]{6}$/i.test(w.color);
@@ -293,23 +295,24 @@ function removeWire(id){if(locked())return;let w=wires.find(x=>x.id===id);if(!w)
 function setMode(m){mode=m;selected=null;message(m==='connect'?'İlk klemense dokun, ardından ikinci klemense dokun.':'Sökmek için kabloya veya bağlı klemense dokun.');render()}
 $('connectMode').onclick=()=>setMode('connect');$('removeMode').onclick=()=>setMode('remove');
 document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>{x.classList.toggle('chosen',x===b);x.setAttribute('aria-pressed',String(x===b))})});
-// Educational topology of the visible X/5 meter diagram. The ground terminal is intentionally not evaluated by this example key.
+// TEDAŞ page 104 educational connectivity; this is not the verified wiring of the photographed trainer.
 function standardGroups(scenarioValue){
  const active400=['400','4002201','all'].includes(scenarioValue);
  const single=[1,2,3].filter(i=>scenarioValue==='all'||scenarioValue==='220'+i||(i===1&&scenarioValue==='4002201'));
- const groups=[],neutral=['outN','m10'];
+ const groups=[],neutral=['outN','m10'],earth=['aux'];
  if(active400)neutral.push('load400N');
  for(const i of single)neutral.push('load'+i+'N');
  groups.push(neutral);
  for(let i=1;i<=3;i++){
   groups.push(['outL'+i,'m'+(i*3-1),'ct'+i+'p1']);
   groups.push(['ct'+i+'s1','m'+(i*3-2)]);
-  groups.push(['ct'+i+'s2','m'+(i*3)]);
+  earth.push('ct'+i+'s2','m'+(i*3));
   const output=['ct'+i+'p2'];
   if(active400)output.push('load3L'+i);
   if(single.includes(i))output.push('load'+i+'L');
   if(output.length>1)groups.push(output);
  }
+ groups.push(earth);
  return groups;
 }
 function compareStandard(){
@@ -319,7 +322,6 @@ function compareStandard(){
  const find=id=>parent[id]===id?id:(parent[id]=find(parent[id]));
  const wrong=[],unassessed=[];
  for(const w of wires){
-  if(w.a==='aux'||w.b==='aux'){unassessed.push(w);continue}
   if(groupByPort[w.a]===undefined||groupByPort[w.a]!==groupByPort[w.b]){wrong.push(w);continue}
   parent[find(w.a)]=find(w.b);
  }
@@ -350,7 +352,7 @@ $('jumpWrong').onclick=jumpToIssue;
 function showResult(result,scroll=false){
  lastResult=result;issueCursor=0;
  const box=$('result');box.style.display='block';box.className='result '+(result.unassessed.length?'unknown':result.passed?'passed':'failed');
- const lines=[result.unassessed.length?'Toprak ucu hazır şemada değerlendirilmez. Eğitmeninin doğruladığı kişisel referansı kullan.':result.passed?'✓ Seçili sanal şemayla tam eşleşme!':'Referansla eşleşmeyen bağlantı var.', 'Puan: '+result.score+'/100','Doğru: '+result.matched+'/'+result.total,'Eksik: '+result.missed.length,'Farklı / fazla: '+result.wrong.length];
+ const lines=[result.unassessed.length?'Bu uç hazır şemada doğrulanamadı.':result.passed?'✓ Seçili sanal şemayla tam eşleşme!':'Referansla eşleşmeyen bağlantı var.', 'Puan: '+result.score+'/100','Doğru: '+result.matched+'/'+result.total,'Eksik: '+result.missed.length,'Farklı / fazla: '+result.wrong.length];
  if(!exam){if(result.missed.length)lines.push('Eksikler:',...result.missed.map(w=>title(w.a)+' ↔ '+title(w.b)));if(result.wrong.length)lines.push('Farklılar:',...result.wrong.map(w=>title(w.a)+' ↔ '+title(w.b)))}
  box.textContent=lines.join('\n'); render(); if(scroll)box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -384,7 +386,7 @@ function toggleSwitch(){
  selected=null;if(power){power=false;tripped=false;message('Sanal şalter kapalı. Bağlantı yapabilirsin.');render();return}
  const result=compare();
  if(!result){message('Önce doğru bağlantıları referans olarak kaydet. Bu olmadan bağlantı doğruluğu değerlendirilemez.');$('reference').scrollIntoView({behavior:'smooth',block:'nearest'});return}
- if(result.unassessed.length){showResult(result,true);message('Toprak bağlantısı hazır anahtarda doğrulanamıyor; sanal şalter açılmadı.');return}
+ if(result.unassessed.length){showResult(result,true);message('Doğrulanamayan bağlantı var; sanal şalter açılmadı.');return}
  if(!result.passed){showFault(result);return}
  power=true;tripped=false;showResult(result);message('Başarılı! Bağlantıların kayıtlı referansla eşleşiyor.','success');render();
 }
@@ -392,7 +394,7 @@ $('switch').onclick=toggleSwitch;$('photoSwitch').onclick=toggleSwitch;
 $('undo').onclick=()=>{if(locked()||!history.length)return;wires=history.pop();tripped=false;selected=null;message('Son kablo işlemi geri alındı.');refreshFeedbackAfterEdit();render()};
 $('clear').onclick=()=>{if(locked()||!wires.length)return;if(!confirm('Tüm kabloları sökmek istiyor musun?'))return;snapshot();wires=[];tripped=false;selected=null;message('Tüm kablolar söküldü.');refreshFeedbackAfterEdit();render()};
 $('saveRef').onclick=()=>{if(exam||power||faultOpen||!wires.length)return;if(!confirm('Eğitmenin tarafından doğrulanmış mevcut bağlantıları kişisel referans olarak kaydetmek istediğinden emin misin? Bu, elektriksel doğruluk onayı değildir.'))return;reference=wires.map(w=>({...w}));referenceMode='personal';message('Kişisel referans kaydedildi.');clearFeedback();render()};
-$('exam').onclick=()=>{if(locked()||!hasReference()||exam)return;if(!confirm('Kablolar sökülecek ve sınav başlayacak. Hazır mısın?'))return;snapshot();wires=[];tripped=false;selected=null;exam=true;mode='connect';$('photoDetails').open=false;clearFeedback();message('Sınav başladı. Referans bağlantılarını yeniden kur.');render()};
+$('exam').onclick=()=>{if(locked()||!hasReference()||exam)return;if(!confirm('Kablolar sökülecek ve sınav başlayacak. Hazır mısın?'))return;snapshot();wires=[];tripped=false;selected=null;exam=true;mode='connect';$('photoDetails').open=false;$('tedasDetails').open=false;clearFeedback();message('Sınav başladı. Referans bağlantılarını yeniden kur.');render()};
 $('cancelExam').onclick=()=>{exam=false;clearFeedback();message('Sınav sona erdi. Alıştırma modundasın.');render()};
 function checkConnections(){
  if(faultOpen)return;const result=compare();
@@ -434,7 +436,7 @@ function render(){
  for(const p of ports){const b=$('p-'+p.id),point=displayPoint(p),connections=wires.filter(w=>w.a===p.id||w.b===p.id);b.style.left=point.x+'%';b.style.top=point.y+'%';b.classList.toggle('selected',selected===p.id);b.classList.toggle('connected',connections.length>0);const bad=marks.wrong.has(p.id),unknown=marks.unknown.has(p.id),missing=marks.missing.has(p.id);b.classList.toggle('feedback-wrong',bad);b.classList.toggle('feedback-unknown',!bad&&unknown);b.classList.toggle('feedback-missing',!bad&&!unknown&&missing);b.setAttribute('aria-label',p.full+(bad?' — hatalı bağlantı':unknown?' — doğrulanamayan bağlantı':missing?' — eksik bağlantı':''));b.setAttribute('aria-pressed',String(selected===p.id));b.querySelector('.port-mark').textContent=connections.length;if(connections.length)b.style.setProperty('--wire',connections[connections.length-1].color)}
  $('connectMode').classList.toggle('active',mode==='connect');$('removeMode').classList.toggle('active',mode==='remove');$('connectMode').setAttribute('aria-pressed',String(mode==='connect'));$('removeMode').setAttribute('aria-pressed',String(mode==='remove'));
  $('switch').classList.toggle('on',power);$('switch').setAttribute('aria-pressed',String(power));$('switchLabel').textContent=tripped?'0 · ATTI':power?'I · AÇIK':'0 · KAPALI';$('board').classList.toggle('tripped',tripped);$('board').classList.toggle('solved',power&&!tripped);$('meterDisplay').textContent=tripped?'HATA':power?'OK':'— — — —';$('phaseStatus').textContent=tripped?'Sanal şalter attı':power?'Referans eşleşti':'Gerilim hesaplanmaz';$('undo').disabled=power||!history.length;$('clear').disabled=power||!wires.length;
- $('count').textContent=wires.length;$('modeLabel').textContent=exam?'Sınav':'Alıştırma';$('reference').textContent=referenceMode==='standard'?'Hazır anahtar • '+standardGroups(scenario).reduce((n,g)=>n+g.length-1,0)+' bağlantı ilişkisi.':reference.length?'Kişisel referans: '+reference.length+' bağlantı kayıtlı.':'Kişisel bağlantı henüz kaydedilmedi.';$('saveRef').disabled=exam||power||faultOpen||!wires.length;$('exam').disabled=power||exam||!hasReference();$('cancelExam').hidden=!exam;$('check').disabled=!hasReference()||faultOpen;$('photoCard').hidden=exam;$('effectDemo').disabled=power||faultOpen;
+ $('count').textContent=wires.length;$('modeLabel').textContent=exam?'Sınav':'Alıştırma';$('reference').textContent=referenceMode==='standard'?'TEDAŞ s. 104 • '+standardGroups(scenario).reduce((n,g)=>n+g.length-1,0)+' bağlantı ilişkisi.':reference.length?'Kişisel referans: '+reference.length+' bağlantı kayıtlı.':'Kişisel bağlantı henüz kaydedilmedi.';$('saveRef').disabled=exam||power||faultOpen||!wires.length;$('exam').disabled=power||exam||!hasReference();$('cancelExam').hidden=!exam;$('check').disabled=!hasReference()||faultOpen;$('photoCard').hidden=exam;$('effectDemo').disabled=power||faultOpen;
  const list=$('wireList');list.replaceChildren();if(!wires.length){const x=document.createElement('div');x.className='empty';x.textContent='Henüz bağlantı yok.';list.append(x)}
  for(const wire of wires){const item=document.createElement('div');item.className='wire-item';let dot=document.createElement('span');dot.className='wire-color';dot.style.background=wire.color;let label=document.createElement('span');label.textContent=title(wire.a)+' ↔ '+title(wire.b);let b=document.createElement('button');b.textContent='×';b.disabled=power;b.setAttribute('aria-label',label.textContent+' kablosunu sök');b.onclick=()=>removeWire(wire.id);const bad=marks.wrongWires.has(wire.id),unknown=marks.unknownWires.has(wire.id);item.classList.toggle('feedback-wrong',bad);item.classList.toggle('feedback-unknown',unknown);item.append(dot,label);if(bad||unknown){const tag=document.createElement('span');tag.className='result-tag';tag.textContent=bad?'Hatalı':'Belirsiz';item.append(tag)}item.append(b);list.append(item)}
  save();draw();
