@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rıdvan EKAT | Sayaç Bağlantı Simülatörü</title>
+<meta name="description" content="Sanal sayaç deney setinde kabloları tak, sök ve bağlantı alıştırması yap.">
+<style>
+:root{color-scheme:light;--bg:#eef1f6;--ink:#182943;--muted:#5c6c80;--accent:#1261c4;--line:#d3dbe7;--dark:#112b47;--panel:#f9fbfd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.42 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:10px 14px;min-height:44px;font-weight:650;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffbd45;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}
+button.danger{color:#a51c31}
+.top{background:#112b47;color:white;padding:20px max(16px,calc((100vw - 1240px)/2));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#ffcd4c;color:#132e48;font-weight:950;font-size:28px}
+.top strong{font-size:22px;display:block;line-height:1.2;letter-spacing:-.025em}
+.top small{color:#c1d0e0;display:block;font-size:14px}
+.top .tag{margin-left:auto;border:1px solid #607893;border-radius:100px;padding:6px 11px;font-weight:650;text-align:center;font-size:13px}
+main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);gap:16px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #22334a0a;overflow:hidden}
+.toolbar{padding:14px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.spread{justify-content:space-between}
+.mode{display:flex;padding:3px;border:1px solid var(--line);border-radius:11px;background:#f0f3f8;gap:3px}
+.mode button{background:transparent;border:0;min-height:42px;padding:7px 12px}
+.mode button.active{background:white;color:var(--accent);box-shadow:0 1px 5px #64748b2a}
+.swatches{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.swatches span{font-size:13px;color:var(--muted);font-weight:700}
+.swatch{width:32px;height:32px;min-height:32px;border-radius:50%;padding:0;background:var(--c);border:3px solid white;box-shadow:0 0 0 1px #b5c1d0}
+.swatch.chosen{box-shadow:0 0 0 3px #1473d5}
+.notice{background:#edf5ff;border-top:1px solid #d6e7ff;color:#164576;padding:10px 14px;min-height:45px;font-size:14px;display:flex;align-items:center;gap:9px;font-weight:600}
+.board-wrap{padding:12px;background:#dce3ef}
+.board{position:relative;isolation:isolate;width:100%;aspect-ratio:720/850;overflow:hidden;background:#f7f7f3;border:5px solid #24579e;border-radius:5px;box-shadow:inset 0 0 0 2px #c72839,0 4px 10px #263b5140;background-image:linear-gradient(90deg,#e9ebed50 1px,transparent 1px),linear-gradient(#e9ebed50 1px,transparent 1px);background-size:24px 24px}
+.board-header{position:absolute;left:4%;top:1.8%;width:92%;text-align:center;font-weight:900;letter-spacing:.01em;font-size:clamp(10px,2.15vw,17px);color:#152940;border-bottom:2px solid #c13042;padding-bottom:1%}
+.module{position:absolute;border:1px solid #a4abb3;border-radius:4px;background:#f5f6f4;box-shadow:0 1px 1px #fff inset,0 2px 2px #263b5120;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:flex-start;padding:1% 1.5%;font-weight:800}
+.module h3{margin:0;font-size:clamp(9px,1.8vw,15px);line-height:1.15;font-weight:850}
+.module small{font-size:clamp(8px,1.5vw,12px);font-weight:600}
+.power{left:4.5%;top:8.4%;width:25%;height:23.8%}
+.meter{left:34%;top:8.4%;width:33%;height:23.8%;background:linear-gradient(147deg,#aebbc4,#f7fafb 30%,#d0dbe2);border:2px solid #8695a0;border-radius:7px;box-shadow:2px 5px 4px #65758745}
+.meter-display{background:#b8c6a5;border-radius:3px;border:3px solid #64736b;margin-top:6%;height:25%;width:78%;display:grid;place-items:center;color:#25372c;font:700 clamp(12px,2.3vw,23px)/1 monospace;letter-spacing:.05em;box-shadow:inset 1px 2px 4px #0004}
+.meter-spec{margin-top:5%;text-align:center;line-height:1.1}
+.meter-term{width:91%;height:18%;position:absolute;bottom:4%;border:1px solid #58616c;background:repeating-linear-gradient(90deg,#687380 0 8%,#303844 8% 10%)}
+.phase{left:71.5%;top:8.4%;width:23.8%;height:23.8%}
+.lamps{display:flex;width:100%;justify-content:space-around;margin-top:8%}
+.lamp-unit{display:grid;justify-items:center;gap:3px;font-size:clamp(8px,1.8vw,13px)}
+.lamp{width:clamp(14px,3.2vw,25px);aspect-ratio:1;border-radius:50%;background:var(--lamp);border:2px solid #3d4750;box-shadow:inset 0 0 0 3px #0005}
+.phase .virtual{margin-top:auto;color:#536271;font-size:clamp(8px,1.4vw,12px)}
+.switch{background:linear-gradient(135deg,#5c6671,#303c49);border:2px solid #89939f;color:white;min-height:0;padding:0;position:relative;width:57%;aspect-ratio:1;margin-top:6%;border-radius:5px;box-shadow:0 3px 4px #0004;display:grid;place-items:center}
+.switch .knob{background:#141923;border:2px solid #b2b9c3;width:73%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;transform:rotate(-38deg);transition:transform .2s}
+.switch.on .knob{transform:rotate(38deg)}
+.switch .knob:before{content:"";background:#e6e7e8;width:18%;height:62%;border-radius:3px;border:1px solid #9eabb7;}
+.switch-label{margin-top:auto;font-size:clamp(9px,1.8vw,13px);color:#394b60;line-height:1.1}
+.section-box{position:absolute;border:1px solid #8c979f;background:#fafbf855;border-radius:4px;}
+.section-label{position:absolute;left:0;right:0;text-align:center;font-weight:850;font-size:clamp(9px,1.8vw,14px);line-height:1.15;color:#26384b}
+.section-box.output{left:4.5%;top:35%;width:91%;height:10.5%}.section-box.output .section-label{top:7%}
+.section-box.terminals{left:4.5%;top:47.2%;width:91%;height:10.5%}.section-box.terminals .section-label{top:7%}
+.ct-group{position:absolute;top:59.7%;width:29%;height:22%;border:1px solid #8c979f;border-radius:4px;background:#f7f8f5}
+.ct-group .section-label{top:5%}
+.ct-device{position:absolute;width:38%;height:48%;top:27%;left:31%;border:2px solid #73818d;background:linear-gradient(110deg,#27343d,#4d606e,#27343d);border-radius:2px;display:grid;place-items:center;box-shadow:1px 3px 3px #0e242e4d;color:#d5e1e9;font-size:clamp(8px,1.35vw,12px);font-weight:800}
+.ct-device:after{content:"";width:52%;height:55%;border:3px solid #b9c8cd;box-shadow:inset 0 0 0 4px #131f27;background:#52606a;border-radius:2px}
+.ct-device span{position:absolute;top:5%;z-index:1;font-size:clamp(7px,1.3vw,11px)}
+.ct-group.g1{left:4.5%}.ct-group.g2{left:35.5%}.ct-group.g3{left:66.5%}
+.loads{left:4.5%;top:83.5%;width:91%;height:13.5%}
+.load-box{position:absolute;top:86.8%;height:8.9%;border:1px solid #a4aaae;border-radius:2px;text-align:center;padding-top:.4%;font-size:clamp(9px,1.65vw,13px);font-weight:800;background:#f2f3ed}
+.load-box.a{left:6%;width:27%}.load-box.b{left:35%;width:19%}.load-box.c{left:55%;width:19%}.load-box.d{left:75%;width:19%}
+.ports{position:absolute;inset:0;z-index:5;pointer-events:none}
+.port{position:absolute;transform:translate(-50%,-50%);border:2px solid #30373a;background:var(--port,#c7cbd1);width:clamp(22px,4.3vw,34px);height:clamp(22px,4.3vw,34px);min-height:0;border-radius:50%;padding:0;box-shadow:inset 0 0 0 3px #fff5,0 2px 3px #25405450;pointer-events:auto;touch-action:none;display:grid;place-items:center;overflow:visible}
+.port:before{content:"";width:50%;height:50%;border-radius:50%;background:#222c32;border:1px solid #fff3}
+.port .p-label{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 2px);white-space:nowrap;color:#263344;font-weight:850;line-height:1;font-size:clamp(9px,1.5vw,13px);background:#f8f9f4bd;padding:1px 2px;border-radius:2px;pointer-events:none}
+.port.upper .p-label{top:auto;bottom:calc(100% + 3px)}
+.port.selected{outline:3px solid #ffb81d;outline-offset:3px}
+.port.connected:before{background:var(--wire,#1d2026);border:2px solid #fff5}
+.port-mark{position:absolute;right:-6px;top:-6px;color:#fff;background:#1b416a;border-radius:9px;font-size:9px;line-height:15px;height:15px;min-width:15px;text-align:center;display:none;pointer-events:none}
+.port.connected .port-mark{display:block}
+#wires{position:absolute;inset:0;width:100%;height:100%;z-index:4;touch-action:pan-y;pointer-events:none}
+.board.delete-mode #wires{pointer-events:auto;cursor:crosshair}
+.board.locked .port{cursor:not-allowed}
+.sidebar{display:grid;gap:12px}
+.side-card{padding:16px}
+.side-title{font-size:17px;margin:0 0 9px;font-weight:850}
+.side-muted{font-size:14px;color:var(--muted);margin:0}
+.stateline{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
+.counter{font-size:26px;font-weight:850;font-variant-numeric:tabular-nums}
+.pill{border-radius:20px;background:#e8eff8;color:#2c547e;padding:5px 9px;font-size:12px;font-weight:800}
+.wire-list{display:grid;gap:7px;max-height:320px;overflow:auto}
+.wire-item{display:flex;align-items:center;gap:9px;border:1px solid #e0e6ee;border-radius:8px;padding:7px 8px;font-size:13px}
+.wire-color{width:12px;height:12px;border-radius:100%;flex:none;border:1px solid #0004}
+.wire-item button{margin-left:auto;min-height:32px;padding:3px 9px;font-size:17px;font-weight:500}
+.empty{font-size:14px;color:#64758a;padding:17px 10px;text-align:center;border:1px dashed #c4cfde;border-radius:8px}
+.actions{display:grid;gap:8px;margin-top:12px}.actions button{width:100%}
+.reference{margin:10px 0;border:1px solid #dbe3ed;border-radius:9px;padding:11px;font-size:14px}
+.result{white-space:pre-line;padding:10px;margin-top:12px;border-radius:9px;font-size:14px;background:#eef6ff;color:#164a7b;display:none}
+.safety{font-size:13px;color:#6c4c12;background:#fff4d8;border:1px solid #eed9a0;border-radius:12px;padding:13px}
+.footer{margin-top:12px;text-align:center;font-size:12px;color:#6b7a8e}
+@media(max-width:850px){main{grid-template-columns:1fr;max-width:740px;padding:10px;gap:12px}.top{padding:14px 12px}.top strong{font-size:19px}.mark{height:38px;width:38px}.top .tag{display:none}.board-wrap{padding:7px}.toolbar{padding:11px}.row{gap:6px}.side-card{padding:14px}.sidebar{gap:10px}.board{border-width:4px}}
+@media(max-width:420px){main{padding:5px}.card{border-radius:10px}.toolbar{padding:9px}.toolbar button:not(.swatch){font-size:13px;padding:8px 9px}.mode{gap:1px}.mode button{font-size:13px}.swatch{width:30px;height:30px;min-height:30px}.board-wrap{padding:4px}.board{border-width:3px}.top strong{font-size:17px}.top small{font-size:12px}.notice{font-size:13px}}
+
+[hidden]{display:none!important}
+.switch{z-index:6}
+.status-danger{background:#ffeded;color:#9d2031;border-top-color:#eab9bb}
+.status-success{background:#e8f7ed;color:#136338;border-top-color:#c8e9d3}
+.photo-card details summary{cursor:pointer;font-weight:750;color:#1d5ea6;min-height:32px}
+.photo-card img{display:block;width:100%;aspect-ratio:707/855;object-fit:cover;object-position:50% 51%;border-radius:8px;margin:10px 0}
+.photo-card a{display:inline-block;margin:0 0 9px;color:#1261c4;font-size:14px;font-weight:650}
+.audio-row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-weight:650;margin-top:12px}
+.audio-row input{width:20px;height:20px;accent-color:#1261c4}
+.result.failed{background:#ffeded;color:#a32838}
+.result.passed{background:#e6f7eb;color:#126a3c}
+.board.tripped .meter-display{background:#dabaa8;color:#7d2d24}
+.board.solved .meter-display{background:#d0e9c6;color:#205a2f}
+.board.solved .lamp{filter:brightness(2);box-shadow:0 0 9px 3px var(--lamp),inset 0 0 0 2px #fff6}
+.board.tripped .switch-label{color:#b62536;font-weight:900}
+.fault-layer{position:absolute;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;background:#230c0c66}
+.fault-screen{position:absolute;inset:0;pointer-events:none;animation:oneFlash .58s ease-out both;background:radial-gradient(circle at 50% 48%,#fff9a8 0%,#ffb02c 22%,#9b251900 63%)}
+.blast-cloud{position:absolute;left:50%;top:48%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.1);opacity:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffaeb 0 4%,#ffdb44 12%,#ff9218 26%,#d24d1b 43%,#532b2960 64%,transparent 72%);filter:blur(3px);animation:blastCloud 1.1s ease-out both}
+.spark{position:absolute;left:50%;top:48%;width:3px;height:30px;border-radius:100%;background:#fff1a3;box-shadow:0 0 8px #ff7b00;opacity:0;transform-origin:50% 100%;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-20px);animation:sparkFlight .85s var(--delay) ease-out both}
+.smoke{position:absolute;top:48%;left:50%;width:25%;aspect-ratio:1;background:radial-gradient(circle,#666168b0,#58505c70 40%,transparent 68%);border-radius:50%;transform:translate(-50%,-50%) scale(.3);animation:smokeCloud 1.8s .18s ease-out both;pointer-events:none}
+.fault-card{z-index:2;width:min(85%,340px);background:#fff9f1;border:2px solid #c9572a;border-radius:14px;box-shadow:0 10px 35px #250b0c78;text-align:center;padding:16px;animation:faultReveal .3s .58s both;color:#73281d}
+.fault-card .fault-icon{font-size:34px;line-height:1.05;margin-bottom:7px}
+.fault-card h2{font-size:clamp(16px,3vw,24px);margin:0 0 8px;line-height:1.15;color:#a52728}
+.fault-card p{font-size:14px;margin:0 0 12px;font-weight:600}
+.fault-card button{background:#9c2930;color:white;border-color:#9c2930;width:100%}
+.board.faulting{animation:boardShake .5s ease-out both}
+@keyframes oneFlash{0%{opacity:0}14%{opacity:.95}100%{opacity:0}}
+@keyframes blastCloud{0%{opacity:.99;transform:translate(-50%,-50%) scale(.15)}45%{opacity:.95;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+@keyframes sparkFlight{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-15px) scale(.5)}65%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(var(--distance)) scale(.1)}}
+@keyframes smokeCloud{0%{opacity:.8;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-120%) scale(2.5)}}
+@keyframes boardShake{0%,100%{transform:none}15%{transform:translateX(-4px)}30%{transform:translateX(4px)}45%{transform:translateX(-3px)}60%{transform:translateX(2px)}}
+@keyframes faultReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fault-screen,.blast-cloud,.smoke,.spark{display:none}.board.faulting,.fault-card{animation:none}}
+
+.view-choice{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.view-choice button{min-height:38px;padding:7px 12px;font-size:14px}.view-choice button.active{background:#eaf3ff;border-color:#82b3ed;color:#1356a3}
+.view-choice small{font-size:13px;color:var(--muted)}
+.board-wrap.photo-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.board.photo-mode{border:0;aspect-ratio:1040/1516;min-width:710px;background:#fafafa url("pano.jpg") center center/100% 100% no-repeat}
+.board.photo-mode>.board-header,.board.photo-mode>.module,.board.photo-mode>.section-box,.board.photo-mode>.ct-group,.board.photo-mode>.load-box{display:none}
+.board.photo-mode .port{width:24px;height:24px;border:2px solid #fff9;background:transparent;box-shadow:none}
+.board.photo-mode .port:before{background:transparent;border:0}
+.board.photo-mode .port.connected{background:var(--wire);border-color:#ffffff9a;box-shadow:0 1px 4px #0008}
+.board.photo-mode .port.connected:before{background:#fff4}
+.board.photo-mode .p-label{display:none}
+.photo-switch,.photo-meter{display:none}
+.board.photo-mode .photo-switch{display:grid;position:absolute;z-index:6;left:9%;top:44.4%;width:8.5%;height:6.1%;padding:1px;border:2px solid #ffefa6;background:#0a1e263d;color:#fff;justify-items:center;align-content:end;font-size:12px;min-height:0;box-shadow:0 0 0 1px #2525255a}
+.photo-switch span{background:#102436d9;padding:2px 4px;border-radius:4px;white-space:nowrap}
+.board.photo-mode .photo-meter{display:grid;place-items:center;z-index:2;position:absolute;left:45%;top:21.1%;width:12.8%;height:2.7%;font-size:17px;font-family:monospace;font-weight:800;color:#314439;background:#a7bfab80;border-radius:2px}
+.board.photo-mode.tripped .photo-meter{color:#981e28;background:#e9ac9ac0}
+.board.photo-mode.solved .photo-meter{color:#135527;background:#b0dab5ab}
+.source-line{font-size:12px;color:var(--muted);line-height:1.4;margin:10px 0 0}.source-line a{color:#185c9e;font-weight:650}
+.field{display:grid;gap:5px;margin:12px 0 0}.field label{font-size:14px;font-weight:700}
+.field select{width:100%;font:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:8px}
+.result.unknown{background:#fff3d9;color:#75540d}
+@media(max-width:850px){.board.photo-mode{min-width:710px}.view-choice small{flex-basis:100%}}
+
+.lab-nav{max-width:1250px;margin:12px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-nav a{display:flex;justify-content:center;align-items:center;min-height:52px;padding:10px 8px;background:white;border:1px solid #cdd8e5;border-radius:10px;text-align:center;text-decoration:none;color:#244d73;font-size:15px;font-weight:750}.lab-nav a[aria-current="page"]{background:#1261c4;color:white;border-color:#1261c4}.lab-nav a:focus-visible{outline:3px solid #ffbd45;outline-offset:3px}@media(max-width:850px){.lab-nav{padding:0 10px;margin-top:8px}}@media(max-width:420px){.lab-nav{padding:0 5px}.lab-nav a{font-size:13px;min-height:48px}}
+.lab-nav a.gt-nav{background:#fff6dc;border:2px solid #e3aa29;color:#543b0b;font-weight:850}
+</style>
+</head>
+<body>
+<header class="top"><div class="mark">ϟ</div><div><strong>Rıdvan EKAT</strong><small>Üç fazlı sayaç bağlantı simülatörü</small></div><div class="tag">Sanal deney seti</div></header>
+<nav class="lab-nav" aria-label="Deney seçimi"><a href="index.html" aria-current="page">Akım trafosu (AT)</a><a class="gt-nav" href="gerilim.html">Gerilim trafosu (GT) · 34,5 kV</a></nav>
+<main>
+<section class="card">
+<div class="toolbar">
+ <div class="row spread"><div class="mode" role="group" aria-label="Kablo işlemi"><button id="connectMode" class="active" aria-pressed="true">＋ Kablo tak</button><button id="removeMode" aria-pressed="false">− Kablo sök</button></div><button id="undo" disabled>Geri al</button><button id="clear" class="danger">Tümünü sök</button></div>
+ <div class="row swatches"><span>Kablo rengi:</span><button class="swatch chosen" aria-label="Kırmızı" title="Kırmızı" style="--c:#ca273c" data-color="#ca273c"></button><button class="swatch" aria-label="Siyah" title="Siyah" style="--c:#17202c" data-color="#17202c"></button><button class="swatch" aria-label="Mavi" title="Mavi" style="--c:#246dd6" data-color="#246dd6"></button><button class="swatch" aria-label="Yeşil" title="Yeşil" style="--c:#26834f" data-color="#26834f"></button><button class="swatch" aria-label="Sarı" title="Sarı" style="--c:#dba708" data-color="#dba708"></button></div>
+ <div class="view-choice" aria-label="Pano görünümü"><button id="diagramView" class="active" aria-pressed="true">Çizim pano</button><button id="photoView" aria-pressed="false">Gerçek pano</button><small id="viewHint" hidden>Gerçek panoyu sağa sola kaydırabilirsin.</small></div>
+</div>
+<div class="notice" id="status" role="status">İlk klemense dokun, ardından ikinci klemense dokun.</div>
+<div class="board-wrap" id="boardWrap">
+<div class="board" id="board" aria-label="Sanal sayaç deney panosu">
+ <div class="board-header">ELEKTRİK SİSTEMLERİ • SAYAÇ DENEY SETİ</div>
+ <div class="module power"><h3>ENERJİ GİRİŞİ</h3><small>230 / 400 V AC</small><button class="switch" id="switch" aria-label="Sanal paket şalteri" aria-pressed="false"><span class="knob"></span></button><div class="switch-label" id="switchLabel">0 · KAPALI</div></div>
+ <div class="module meter"><h3>3 FAZLI SAYAÇ</h3><div class="meter-display" id="meterDisplay">— — — —</div><div class="meter-spec"><small>Akım trafolu sayaç<br>Sanal gösterge</small></div><div class="meter-term"></div></div>
+ <div class="module phase"><h3>FAZ SİNYALİ</h3><div class="lamps"><div class="lamp-unit"><div class="lamp" style="--lamp:#78383e"></div>L1</div><div class="lamp-unit"><div class="lamp" style="--lamp:#314f7a"></div>L2</div><div class="lamp-unit"><div class="lamp" style="--lamp:#335b46"></div>L3</div></div><div class="virtual" id="phaseStatus">Gerilim hesaplanmaz</div></div>
+ <div class="section-box output"><div class="section-label">PAKET ŞALTER ÇIKIŞLARI</div></div>
+ <div class="section-box terminals"><div class="section-label">SAYAÇ KLEMENS BAĞLANTISI</div></div>
+ <div class="ct-group g1"><div class="section-label">AKIM TRAFOSU L1</div><div class="ct-device"><span>CT 1</span></div></div>
+ <div class="ct-group g2"><div class="section-label">AKIM TRAFOSU L2</div><div class="ct-device"><span>CT 2</span></div></div>
+ <div class="ct-group g3"><div class="section-label">AKIM TRAFOSU L3</div><div class="ct-device"><span>CT 3</span></div></div>
+ <div class="section-box loads"><div class="section-label" style="top:1%">YÜK BAĞLANTI NOKTALARI</div></div>
+ <div class="load-box a">400 V</div><div class="load-box b">220 V</div><div class="load-box c">220 V</div><div class="load-box d">220 V</div>
+ <button class="photo-switch" id="photoSwitch" aria-label="Fotoğraftaki sanal paket şalteri" aria-pressed="false"><span id="photoSwitchLabel">0 · KAPALI</span></button>
+ <div class="photo-meter" id="photoMeter">— —</div>
+ <canvas id="wires" aria-hidden="true"></canvas>
+ <div class="ports" id="ports"></div>
+ <div class="fault-layer" id="faultLayer" hidden role="alertdialog" aria-modal="true" aria-labelledby="faultTitle" aria-describedby="faultText">
+  <div class="fault-screen" aria-hidden="true"></div><div class="blast-cloud" aria-hidden="true"></div><div class="smoke" aria-hidden="true"></div><div id="sparkField" aria-hidden="true"></div>
+  <div class="fault-card"><div class="fault-icon" aria-hidden="true">⚡</div><h2 id="faultTitle">HATALI BAĞLANTI!</h2><p id="faultText">Sanal şalter attı.</p><button id="faultClose">Bağlantıları düzelt</button></div>
+ </div>
+</div>
+</div>
+</section>
+<aside class="sidebar">
+ <div class="card side-card"><h2 class="side-title">Bağlantılar</h2><p class="side-muted">Her iki uç seçildiğinde kablo oluşturulur.</p><div class="stateline"><div><span id="count" class="counter">0</span> kablo</div><span class="pill" id="modeLabel">Alıştırma</span></div><div id="wireList" class="wire-list"><div class="empty">Henüz bağlantı yok.</div></div></div>
+ <div class="card side-card photo-card" id="photoCard"><details id="photoDetails"><summary>Doğru bağlantı fotoğrafı</summary><img src="dogru-baglanti.webp" alt="Kullanıcının doğru bağlantı olarak verdiği sayaç deney panosu fotoğrafı" loading="lazy"><a href="dogru-baglanti.webp" target="_blank" rel="noopener">Fotoğrafı tam boy aç</a><p class="side-muted">Fotoğrafı inceleyip eğitmeninin onayladığı kablo bağlantılarını sanal panoda kur ve referans olarak kaydet.</p></details></div>
+ <div class="card side-card"><h2 class="side-title">Sınav ve kontrol</h2><p class="side-muted">Şalter açılınca bağlantılar seçili cevap anahtarıyla karşılaştırılır.</p>
+ <div class="field"><label for="referenceMode">Cevap anahtarı</label><select id="referenceMode"><option value="standard">Şemaya göre hazır anahtar</option><option value="personal">Kendi referansım</option></select></div>
+ <div class="field" id="scenarioField"><label for="scenario">Alıştırma yükü</label><select id="scenario"><option value="400">400 V — 3 faz + N</option><option value="meter">Sadece sayaç — yük yok</option><option value="2201">220 V — L1 + N</option><option value="2202">220 V — L2 + N</option><option value="2203">220 V — L3 + N</option><option value="4002201">400 V + 220 V L1</option><option value="all">400 V + tüm 220 V yükleri</option></select></div>
+ <p class="source-line" id="standardSources">Şema: <a href="https://megep.meb.gov.tr/mte_program_modul/moduller_pdf/Da%C4%9F%C4%B1t%C4%B1m%20Panolar%C4%B1.pdf#page=12" target="_blank" rel="noopener">MEB Dağıtım Panoları</a> · <a href="https://www.makel.com.tr/Download/files/kombi-elektronik-elektrik-sayaci-montaj-ve-kullanim-kilavuzu_9922283514.pdf#page=17" target="_blank" rel="noopener">Makel 5010</a></p>
+ <div class="reference" id="reference">Referans henüz kaydedilmedi.</div><div class="actions"><button id="saveRef">Mevcut bağlantıları referans yap</button><button id="exam">Sınav başlat</button><button class="primary" id="check">Bağlantıları kontrol et</button><button id="cancelExam" hidden>Sınavı bitir</button></div><div class="result" id="result" role="status"></div><label class="audio-row"><input type="checkbox" id="soundToggle" checked> Patlama sesi</label><div class="actions"><button id="effectDemo">Patlama efektini dene</button></div></div>
+ <div class="safety"><strong>Yalnızca eğitim amaçlı.</strong> Bu pano fotoğraftan esinlenen görsel bir alıştırmadır; gerçek elektrik devresini hesaplamaz ve fiziksel bağlantı doğruluğunu onaylamaz. Hazır kontrol, şemadaki sayaç ve seçili yük uçlarının sanal bağlantılarını karşılaştırır; ek sarı uç ve topraklama doğrulanmadığı için gerçek elektriksel güvenliğe dair onay vermez. Patlama bir oyun efektidir; yanlış veya eksik bağlantının gerçek dünyada mutlaka patlayacağı anlamına gelmez.</div>
+</aside>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ports=[];
+const add=(id,label,x,y,color,full,upper=false)=>ports.push({id,label,x,y,color,full,upper});
+const phaseColors=['#c82940','#2d63ac','#28975e','#dfbd29'];
+['L1','L2','L3','N'].forEach((l,i)=>add('out'+l,l,19+i*20.5,42.1,phaseColors[i],'Şalter '+l));
+for(let i=1;i<=10;i++) add('m'+i,String(i),9.5+(i-1)*9,54.25,i===10?'#e1c53b':phaseColors[Math.floor((i-1)/3)],'Sayaç '+i);
+for(let i=1;i<=3;i++){
+ const base=8.9+(i-1)*31;
+ add('ct'+i+'p1','P1',base,68.1,'#bc374a','CT L'+i+' P1');
+ add('ct'+i+'p2','P2',base+20.5,68.1,'#3e4751','CT L'+i+' P2');
+ add('ct'+i+'s1','S1',base,78.6,'#bc374a','CT L'+i+' S1');
+ add('ct'+i+'s2','S2',base+20.5,78.6,'#3e4751','CT L'+i+' S2');
+}
+['L1','L2','L3','N'].forEach((l,i)=>add(l==='N'?'load400N':'load3'+l,l,9.8+i*6.3,92.35,phaseColors[i],'400 V '+l));
+for(let i=1;i<=3;i++){let base=39.3+(i-1)*20;add('load'+i+'L','L'+i,base,92.35,phaseColors[i-1],'220 V L'+i);add('load'+i+'N','N',base+9.7,92.35,phaseColors[3],'220 V L'+i+' N');}
+add('aux','Ek',94.5,74.5,'#e1c53b','CT yanında etiketi belirsiz ek uç');
+const photoPoints={outL1:[95,792],outL2:[141,792],outL3:[186,792],outN:[233,792],
+m1:[350,785],m2:[394,785],m3:[438,785],m4:[482,785],m5:[526,785],m6:[568,785],m7:[612,785],m8:[655,785],m9:[699,785],m10:[742,785],
+ct1p1:[248,1189],ct1p2:[382,1187],ct1s1:[296,1271],ct1s2:[339,1271],
+ct2p1:[465,1187],ct2p2:[597,1185],ct2s1:[510,1268],ct2s2:[552,1268],
+ct3p1:[679,1183],ct3p2:[812,1182],ct3s1:[723,1266],ct3s2:[764,1266],aux:[805,1265],
+load3L1:[277,1404],load3L2:[306,1403],load3L3:[334,1403],load400N:[307,1428],
+load1L:[443,1401],load1N:[469,1401],load2L:[612,1399],load2N:[640,1399],load3L:[781,1396],load3N:[807,1396]};
+ // The legacy L3 single-phase neutral has a distinct identifier from the new three-phase neutral.
+const byId=Object.fromEntries(ports.map(p=>[p.id,p]));
+const KEY='ridvan-ekat-lab-v1';
+const validWire=w=>w&&byId[w.a]&&byId[w.b]&&w.a!==w.b&&typeof w.color==='string'&&/^#[0-9a-f]{6}$/i.test(w.color);
+let tripped=false,sound=true,faultOpen=false,referenceMode='standard',scenario='400',view='diagram';
+let wires=[],reference=[],exam=false,selected=null,color='#ca273c',mode='connect',power=false,history=[],counter=1,drag=null,preview=null;
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');wires=(saved.wires||[]).filter(validWire);reference=(saved.reference||[]).filter(validWire);exam=!!saved.exam;sound=saved.sound!==false;referenceMode=saved.referenceMode==='personal'||(!saved.referenceMode&&reference.length)?'personal':'standard';scenario=['400','meter','2201','2202','2203','4002201','all'].includes(saved.scenario)?saved.scenario:'400';view=saved.view==='photo'?'photo':'diagram';counter=Math.max(1,...wires.map(w=>Number(w.id)+1||1),...reference.map(w=>Number(w.id)+1||1));}catch{}
+const message=(t,type='')=>{$('status').textContent=t;$('status').className='notice'+(type?' status-'+type:'');};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({wires,reference,exam,sound,referenceMode,scenario,view}));}catch{}}
+function snapshot(){history.push(wires.map(w=>({...w})));if(history.length>60)history.shift()}
+function title(id){return byId[id]?.full||id}
+function key(w){return [w.a,w.b].sort().join('|')}
+function hasReference(){return referenceMode==='standard'||reference.length>0}
+function setView(v){if(faultOpen)return;view=v;selected=null;render();}
+$('diagramView').onclick=()=>setView('diagram');$('photoView').onclick=()=>setView('photo');
+$('referenceMode').onchange=e=>{if(exam||power||faultOpen){render();return}referenceMode=e.target.value;tripped=false;selected=null;$('result').style.display='none';message('Cevap anahtarı değiştirildi.');render()};
+$('scenario').onchange=e=>{if(exam||power||faultOpen){render();return}scenario=e.target.value;tripped=false;selected=null;$('result').style.display='none';message('Alıştırma yükü değiştirildi.');render()};
+function displayPoint(p){if(view==='photo'){const xy=photoPoints[p.id];return {x:xy[0]/1040*100,y:xy[1]/1516*100}}return p}
+function locked(){if(faultOpen)return true;if(power){message('Kablo takıp sökmek için sanal şalteri kapat.');return true}return false}
+for(const p of ports){
+ let b=document.createElement('button');b.type='button';b.className='port'+(p.upper?' upper':'');b.id='p-'+p.id;b.dataset.port=p.id;b.style.left=p.x+'%';b.style.top=p.y+'%';b.style.setProperty('--port',p.color);b.setAttribute('aria-label',p.full);b.title=p.full;
+ let lab=document.createElement('span');lab.className='p-label';lab.textContent=p.label;b.append(lab);
+ let mark=document.createElement('span');mark.className='port-mark';b.append(mark);
+ $('ports').append(b);
+ b.addEventListener('pointerdown',e=>{if(e.button!==0||locked())return;drag={id:p.id,x:e.clientX,y:e.clientY,moved:false,pointer:e.pointerId};e.preventDefault()});
+ b.addEventListener('click',e=>{if(e.detail===0)tapPort(p.id)});
+}
+window.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;if(drag.moved&&mode==='connect'){const r=$('board').getBoundingClientRect();preview={id:drag.id,x:e.clientX-r.left-$('board').clientLeft,y:e.clientY-r.top-$('board').clientTop};draw()}});
+window.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pointer)return;const d=drag;drag=null;preview=null;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-port]')?.dataset.port;if(d.moved&&t&&t!==d.id&&mode==='connect'){connect(d.id,t)}else if(t===d.id||!d.moved){tapPort(d.id)}else{draw()}});
+window.addEventListener('pointercancel',()=>{drag=null;preview=null;draw()});
+function tapPort(id){
+ if(locked())return;
+ if(mode==='remove'){let found=wires.filter(w=>w.a===id||w.b===id);if(found.length){removeWire(found[found.length-1].id)}else message(title(id)+' klemensinde kablo yok.');return}
+ if(!selected){selected=id;message(title(id)+' seçildi. Diğer ucu seç.');render();return}
+ if(selected===id){selected=null;message('Seçim iptal edildi. Yeni bir klemens seç.');render();return}
+ connect(selected,id);
+}
+function connect(a,b){if(locked())return;if(a===b)return;const w={a,b,color,id:counter++};if(wires.some(x=>key(x)===key(w))){selected=null;message('Bu iki klemens zaten birbirine bağlı.');render();return}
+ snapshot();wires.push(w);tripped=false;selected=null;message(title(a)+' ↔ '+title(b)+' bağlandı.');$('result').style.display='none';render();}
+function removeWire(id){if(locked())return;let w=wires.find(x=>x.id===id);if(!w)return;snapshot();wires=wires.filter(x=>x.id!==id);tripped=false;selected=null;message(title(w.a)+' ↔ '+title(w.b)+' söküldü.');$('result').style.display='none';render();}
+function setMode(m){mode=m;selected=null;message(m==='connect'?'İlk klemense dokun, ardından ikinci klemense dokun.':'Sökmek için kabloya veya bağlı klemense dokun.');render()}
+$('connectMode').onclick=()=>setMode('connect');$('removeMode').onclick=()=>setMode('remove');
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>{x.classList.toggle('chosen',x===b);x.setAttribute('aria-pressed',String(x===b))})});
+// Educational topology of the visible X/5 meter diagram. The unlabelled auxiliary terminal is intentionally not evaluated.
+function standardGroups(scenarioValue){
+ const active400=['400','4002201','all'].includes(scenarioValue);
+ const single=[1,2,3].filter(i=>scenarioValue==='all'||scenarioValue==='220'+i||(i===1&&scenarioValue==='4002201'));
+ const groups=[],neutral=['outN','m10'];
+ if(active400)neutral.push('load400N');
+ for(const i of single)neutral.push('load'+i+'N');
+ groups.push(neutral);
+ for(let i=1;i<=3;i++){
+  groups.push(['outL'+i,'m'+(i*3-1),'ct'+i+'p1']);
+  groups.push(['ct'+i+'s1','m'+(i*3-2)]);
+  groups.push(['ct'+i+'s2','m'+(i*3)]);
+  const output=['ct'+i+'p2'];
+  if(active400)output.push('load3L'+i);
+  if(single.includes(i))output.push('load'+i+'L');
+  if(output.length>1)groups.push(output);
+ }
+ return groups;
+}
+function compareStandard(){
+ const groups=standardGroups(scenario),groupByPort={};
+ groups.forEach((group,i)=>group.forEach(id=>groupByPort[id]=i));
+ const parent=Object.fromEntries(ports.map(p=>[p.id,p.id]));
+ const find=id=>parent[id]===id?id:(parent[id]=find(parent[id]));
+ const wrong=[],unassessed=[];
+ for(const w of wires){
+  if(w.a==='aux'||w.b==='aux'){unassessed.push(w);continue}
+  if(groupByPort[w.a]===undefined||groupByPort[w.a]!==groupByPort[w.b]){wrong.push(w);continue}
+  parent[find(w.a)]=find(w.b);
+ }
+ let total=0,matched=0;const missed=[];
+ for(const group of groups)for(const id of group.slice(1)){total++;if(find(id)===find(group[0]))matched++;else missed.push({a:group[0],b:id})}
+ const score=Math.max(0,Math.round((matched-wrong.length)*100/total));
+ return {matched,wrong,missed,total,score,unassessed,passed:matched===total&&wrong.length===0&&unassessed.length===0};
+}
+function compare(){
+ if(referenceMode==='standard')return compareStandard();
+ if(!reference.length)return null;
+ const actual=new Set(wires.map(key)),expected=new Set(reference.map(key)),matched=[...expected].filter(k=>actual.has(k)).length;
+ const wrong=wires.filter(w=>!expected.has(key(w))),missed=reference.filter(w=>!actual.has(key(w)));
+ const score=Math.max(0,Math.round((matched-wrong.length)*100/expected.size));
+ return {matched,wrong,missed,total:expected.size,score,unassessed:[],passed:matched===expected.size&&wrong.length===0};
+}
+function showResult(result,scroll=false){
+ const box=$('result');box.style.display='block';box.className='result '+(result.unassessed.length?'unknown':result.passed?'passed':'failed');
+ const lines=[result.unassessed.length?'Ek sarı uç hazır şemada değerlendirilmez. Kişisel referans kullan veya bu uçtaki kabloyu sanal panodan kaldır.':result.passed?'✓ Seçili sanal şemayla tam eşleşme!':'Referansla eşleşmeyen bağlantı var.', 'Puan: '+result.score+'/100','Doğru: '+result.matched+'/'+result.total,'Eksik: '+result.missed.length,'Farklı / fazla: '+result.wrong.length];
+ if(!exam){if(result.missed.length)lines.push('Eksikler:',...result.missed.map(w=>title(w.a)+' ↔ '+title(w.b)));if(result.wrong.length)lines.push('Farklılar:',...result.wrong.map(w=>title(w.a)+' ↔ '+title(w.b)))}
+ box.textContent=lines.join('\n'); if(scroll)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function explosionSound(){
+ if(!sound)return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC(),duration=.75;
+ const buffer=ac.createBuffer(1,Math.floor(ac.sampleRate*duration),ac.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++){const t=i/ac.sampleRate;data[i]=(Math.random()*2-1)*Math.exp(-t*9)*(.6+.4*Math.sin(t*130));}
+ const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=buffer;filter.type='lowpass';filter.frequency.value=1400;gain.gain.value=.24;src.connect(filter).connect(gain).connect(ac.destination);
+ src.onended=()=>ac.close().catch(()=>{});ac.resume().then(()=>{src.start()}).catch(()=>{ac.close().catch(()=>{})});
+ }catch{}
+}
+function showFault(result=null,demo=false){
+ power=false;tripped=true;faultOpen=true;selected=null;
+ if(result)showResult(result);
+ $('faultTitle').textContent=demo?'SANAL PATLAMA':'HATALI BAĞLANTI!';
+ $('faultText').textContent=demo?'Efekt örneği: sanal şalter attı.':'Sanal şalter attı. Puan: '+result.score+'/100. Bağlantıları yeniden kontrol et.';
+ $('faultClose').textContent=demo?'Denemeyi kapat':'Bağlantıları düzelt';
+ const field=$('sparkField');field.replaceChildren();for(let i=0;i<26;i++){const p=document.createElement('i');p.className='spark';p.style.setProperty('--angle',(i*360/26+Math.random()*8)+'deg');p.style.setProperty('--distance',(-45-Math.random()*190)+'px');p.style.setProperty('--delay',(Math.random()*.14)+'s');field.append(p)}
+ $('board').classList.add('faulting');$('faultLayer').hidden=false;render();message(demo?'Patlama efekti denemesi.':'Hatalı bağlantı! Sanal şalter otomatik kapandı.','danger');
+ explosionSound();
+ $('board').scrollIntoView({behavior:'instant',block:'nearest'});$('faultClose').focus({preventScroll:true});
+}
+function closeFault(){faultOpen=false;$('faultLayer').hidden=true;$('board').classList.remove('faulting');message('Sanal şalter kapalı. Bağlantıları düzenleyebilirsin.');render();$(view==='photo'?'photoSwitch':'switch').focus({preventScroll:true});}
+$('faultClose').onclick=closeFault;
+$('faultLayer').addEventListener('keydown',e=>{if(e.key==='Escape'){closeFault()}else if(e.key==='Tab'){e.preventDefault();$('faultClose').focus()}});
+$('soundToggle').checked=sound;$('soundToggle').onchange=e=>{sound=e.target.checked;save()};
+$('effectDemo').onclick=()=>{if(!faultOpen)showFault(null,true)};
+function toggleSwitch(){
+ if(faultOpen)return;
+ selected=null;if(power){power=false;tripped=false;message('Sanal şalter kapalı. Bağlantı yapabilirsin.');render();return}
+ const result=compare();
+ if(!result){message('Önce doğru bağlantıları referans olarak kaydet. Bu olmadan bağlantı doğruluğu değerlendirilemez.');$('reference').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ if(result.unassessed.length){showResult(result,true);message('Ek uç tanımlı değil; şalter açılmadı.');return}
+ if(!result.passed){showFault(result);return}
+ power=true;tripped=false;showResult(result);message('Başarılı! Bağlantıların kayıtlı referansla eşleşiyor.','success');render();
+}
+$('switch').onclick=toggleSwitch;$('photoSwitch').onclick=toggleSwitch;
+$('undo').onclick=()=>{if(locked()||!history.length)return;wires=history.pop();tripped=false;selected=null;message('Son kablo işlemi geri alındı.');$('result').style.display='none';render()};
+$('clear').onclick=()=>{if(locked()||!wires.length)return;if(!confirm('Tüm kabloları sökmek istiyor musun?'))return;snapshot();wires=[];tripped=false;selected=null;message('Tüm kablolar söküldü.');$('result').style.display='none';render()};
+$('saveRef').onclick=()=>{if(exam||power||faultOpen||!wires.length)return;if(!confirm('Eğitmenin tarafından doğrulanmış mevcut bağlantıları kişisel referans olarak kaydetmek istediğinden emin misin? Bu, elektriksel doğruluk onayı değildir.'))return;reference=wires.map(w=>({...w}));referenceMode='personal';message('Kişisel referans kaydedildi.');$('result').style.display='none';render()};
+$('exam').onclick=()=>{if(locked()||!hasReference()||exam)return;if(!confirm('Kablolar sökülecek ve sınav başlayacak. Hazır mısın?'))return;snapshot();wires=[];tripped=false;selected=null;exam=true;mode='connect';$('photoDetails').open=false;$('result').style.display='none';message('Sınav başladı. Referans bağlantılarını yeniden kur.');render()};
+$('cancelExam').onclick=()=>{exam=false;$('result').style.display='none';message('Sınav sona erdi. Alıştırma modundasın.');render()};
+$('check').onclick=()=>{const result=compare();if(!result){message('Kontrol için önce onaylı bir referans bağlantı kaydet.');return}showResult(result,true);message('Karşılaştırma sonucu kontrol bölümünde.',result.passed?'success':'danger')};
+const canvas=$('wires'),ctx=canvas.getContext('2d');let paths=[];
+function coord(id){const p=displayPoint(byId[id]);return {x:p.x/100*canvas.clientWidth,y:p.y/100*canvas.clientHeight}}
+function pathFor(a,b,i){const p=new Path2D();p.moveTo(a.x,a.y);const distance=Math.hypot(b.x-a.x,b.y-a.y);let sag=Math.min(canvas.clientHeight*.13,Math.max(17,distance*.19))+((i%5)-2)*4;let dx=b.x-a.x;let dy=b.y-a.y;if(Math.abs(dy)>Math.abs(dx)*.9){let bend=(i%2===0?1:-1)*Math.min(82,Math.max(27,Math.abs(dy)*.22));p.bezierCurveTo(a.x+bend,a.y+dy*.35,b.x-bend,b.y-dy*.22,b.x,b.y)}else{p.bezierCurveTo(a.x+dx*.31,a.y+sag,b.x-dx*.3,b.y+sag,b.x,b.y)}return p}
+function draw(){
+ let w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,3);if(!w||!h)return;
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';paths=[];
+ wires.forEach((wire,i)=>{let p=pathFor(coord(wire.a),coord(wire.b),i);paths.push({id:wire.id,path:p});ctx.strokeStyle='#27323d66';ctx.lineWidth=6;ctx.stroke(p);ctx.strokeStyle=wire.color;ctx.lineWidth=4;ctx.stroke(p);ctx.strokeStyle='#ffffff35';ctx.lineWidth=1;ctx.stroke(p)});
+ if(preview){let p=pathFor(coord(preview.id),preview,0);ctx.setLineDash([6,5]);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke(p);ctx.setLineDash([])}
+}
+canvas.addEventListener('click',e=>{if(mode!=='remove'||locked())return;const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,3);ctx.lineWidth=16;const x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr;for(const item of [...paths].reverse())if(ctx.isPointInStroke(item.path,x,y)){removeWire(item.id);return}message('Sökmek istediğin kabloya veya bağlı klemense dokun.')});
+function render(){
+ $('board').classList.toggle('delete-mode',mode==='remove');$('board').classList.toggle('locked',power);
+ $('board').classList.toggle('photo-mode',view==='photo');$('boardWrap').classList.toggle('photo-scroll',view==='photo');$('viewHint').hidden=view!=='photo';
+ for(const [id,v] of [['diagramView','diagram'],['photoView','photo']]){$(id).classList.toggle('active',view===v);$(id).setAttribute('aria-pressed',String(view===v))}
+ $('referenceMode').value=referenceMode;$('referenceMode').disabled=exam||power||faultOpen;$('scenario').value=scenario;$('scenario').disabled=exam||power||faultOpen;$('scenarioField').hidden=referenceMode!=='standard';$('standardSources').hidden=referenceMode!=='standard';
+ $('photoMeter').textContent=tripped?'HATA':power?'OK':'— —';$('photoSwitchLabel').textContent=tripped?'0 · ATTI':power?'I · AÇIK':'0 · KAPALI';$('photoSwitch').setAttribute('aria-pressed',String(power));
+ for(const p of ports){const b=$('p-'+p.id),point=displayPoint(p),connections=wires.filter(w=>w.a===p.id||w.b===p.id);b.style.left=point.x+'%';b.style.top=point.y+'%';b.classList.toggle('selected',selected===p.id);b.classList.toggle('connected',connections.length>0);b.setAttribute('aria-pressed',String(selected===p.id));b.querySelector('.port-mark').textContent=connections.length;if(connections.length)b.style.setProperty('--wire',connections[connections.length-1].color)}
+ $('connectMode').classList.toggle('active',mode==='connect');$('removeMode').classList.toggle('active',mode==='remove');$('connectMode').setAttribute('aria-pressed',String(mode==='connect'));$('removeMode').setAttribute('aria-pressed',String(mode==='remove'));
+ $('switch').classList.toggle('on',power);$('switch').setAttribute('aria-pressed',String(power));$('switchLabel').textContent=tripped?'0 · ATTI':power?'I · AÇIK':'0 · KAPALI';$('board').classList.toggle('tripped',tripped);$('board').classList.toggle('solved',power&&!tripped);$('meterDisplay').textContent=tripped?'HATA':power?'OK':'— — — —';$('phaseStatus').textContent=tripped?'Sanal şalter attı':power?'Referans eşleşti':'Gerilim hesaplanmaz';$('undo').disabled=power||!history.length;$('clear').disabled=power||!wires.length;
+ $('count').textContent=wires.length;$('modeLabel').textContent=exam?'Sınav':'Alıştırma';$('reference').textContent=referenceMode==='standard'?'Hazır anahtar • '+standardGroups(scenario).reduce((n,g)=>n+g.length-1,0)+' bağlantı ilişkisi.':reference.length?'Kişisel referans: '+reference.length+' bağlantı kayıtlı.':'Kişisel bağlantı henüz kaydedilmedi.';$('saveRef').disabled=exam||power||faultOpen||!wires.length;$('exam').disabled=power||exam||!hasReference();$('cancelExam').hidden=!exam;$('check').disabled=!hasReference()||faultOpen;$('photoCard').hidden=exam;$('effectDemo').disabled=power||faultOpen;
+ const list=$('wireList');list.replaceChildren();if(!wires.length){const x=document.createElement('div');x.className='empty';x.textContent='Henüz bağlantı yok.';list.append(x)}
+ for(const wire of wires){const item=document.createElement('div');item.className='wire-item';let dot=document.createElement('span');dot.className='wire-color';dot.style.background=wire.color;let label=document.createElement('span');label.textContent=title(wire.a)+' ↔ '+title(wire.b);let b=document.createElement('button');b.textContent='×';b.disabled=power;b.setAttribute('aria-label',label.textContent+' kablosunu sök');b.onclick=()=>removeWire(wire.id);item.append(dot,label,b);list.append(item)}
+ save();draw();
+}
+new ResizeObserver(draw).observe($('board'));render();
+</script>
+</body>
+</html>
