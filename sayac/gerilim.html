@@ -220,18 +220,42 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
 .phase-key{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:750;color:#293b50}
 .phase-key span{display:inline-flex;align-items:center;gap:4px;border:1px solid #d3dbe7;padding:3px 6px;border-radius:6px;background:white}
 .phase-key span:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--key);border:1px solid #999}
+
+/* Fit the entire photo by default; optional zoom retains image/port alignment. */
+.card,.board-wrap{min-width:0}
+.board-wrap.photo-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.board.photo-mode{min-width:0;width:var(--photo-width,100%);max-width:none}
+.board.photo-mode .port{width:clamp(5px,var(--photo-size,3%),32px);height:auto;aspect-ratio:1;border-width:1.5px}
+.board.photo-mode .port:before{width:48%;height:48%}
+.board.photo-mode .port:not(.connected){border-color:var(--port);background:color-mix(in srgb,var(--port) 65%,transparent);box-shadow:0 0 0 1px #fff}
+.board.photo-mode .port.virtual-port:not(.connected){background:var(--port);border-style:dashed;border-color:white}
+.board.photo-mode #p-aux:not(.connected){background:repeating-linear-gradient(135deg,#e6c02d 0 3px,#68a04a 3px 6px);border-color:#655b1c}
+.board.photo-mode .port .p-label{font-size:clamp(7px,1.8vw,11px);padding:1px 2px}
+.board.photo-mode .port.selected .p-label{display:block;font-size:11px;background:#fff9dd;color:#17202c;z-index:2}
+.board.photo-mode .port.selected{z-index:2}
+.board.photo-mode .port-mark{font-size:8px;min-width:10px;height:10px;line-height:10px;right:-4px;top:-4px}
+.board.photo-mode .photo-switch span{font-size:clamp(7px,1.8vw,12px);padding:1px 2px}
+.board.photo-mode .photo-meter{font-size:clamp(7px,1.8vw,14px)}
+.photo-tools{width:100%;display:grid;gap:7px;background:#edf4fc;border:1px solid #cadcf2;border-radius:10px;padding:8px}
+.photo-zoom{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.photo-zoom button{flex:1;min-height:38px;white-space:nowrap;padding:6px 8px;font-size:13px}
+.photo-zoom button[aria-pressed="true"]{background:#1261c4;color:white;border-color:#1261c4}
+.photo-pick{display:grid;gap:4px;font-size:13px;color:#26435d}
+.photo-pick select{width:100%;min-width:0;min-height:44px;background:white;border:1px solid #a8c0d9;border-radius:8px;font:inherit;font-size:16px;padding:7px}
+.photo-pick .photo-selection{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <header class="top"><div class="mark">ϟ</div><div><strong>Rıdvan EKAT</strong><small>Gerilim trafosu (GT) + akım trafosu (AT) deney panosu</small></div><div class="tag">Sanal deney seti</div></header>
-<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html?v=pe49">Akım trafosu (AT)</a><a href="gerilim.html?v=an48" aria-current="page">Gerilim trafosu (GT) · 34,5 kV</a></nav>
+<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html?v=fit50">Akım trafosu (AT)</a><a href="gerilim.html?v=fit50" aria-current="page">Gerilim trafosu (GT) · 34,5 kV</a></nav>
 <main>
 <section class="card">
 <div class="toolbar">
  <div class="row spread"><div class="mode" role="group" aria-label="Kablo işlemi"><button id="connectMode" class="active" aria-pressed="true">＋ Kablo tak</button><button id="removeMode" aria-pressed="false">− Kablo sök</button></div><button id="undo" disabled>Geri al</button><button id="clear" class="danger">Tümünü sök</button></div>
  <div class="phase-key" aria-label="Sanal pano renkleri"><span style="--key:#c82940">L1 · Kırmızı</span><span style="--key:#17202c">L2 · Siyah</span><span style="--key:#246dd6">L3 · Mavi</span><span style="--key:#26834f">N / n · Nötr · Yeşil</span><span style="--key:#dba708">PE · Toprak · Sarı</span></div>
  <div class="row swatches"><span>Kablo rengi:</span><button class="swatch chosen" aria-label="Kırmızı" title="Kırmızı" style="--c:#ca273c" data-color="#ca273c"></button><button class="swatch" aria-label="Siyah" title="Siyah" style="--c:#17202c" data-color="#17202c"></button><button class="swatch" aria-label="Mavi" title="Mavi" style="--c:#246dd6" data-color="#246dd6"></button><button class="swatch" aria-label="Yeşil" title="Yeşil" style="--c:#26834f" data-color="#26834f"></button><button class="swatch" aria-label="Sarı" title="Sarı" style="--c:#dba708" data-color="#dba708"></button></div>
- <div class="view-choice" aria-label="Pano görünümü"><button id="diagramView" class="active" aria-pressed="true">Çizim pano</button><button id="photoView" aria-pressed="false">Gerçek pano</button><button id="jumpGT" style="background:#fff5da;border-color:#efcb78;color:#765014">GT uçlarına git</button><small id="viewHint" hidden>Gerçek panoyu yana kaydırabilirsin. Renkli ve kesik çerçeveli a/n uçları, fiziksel fotoğrafın üstündeki sanal alıştırma noktalarıdır. PE toprak barası ve N ayrı etiketlenir.</small></div>
+ <div class="view-choice" aria-label="Pano görünümü"><button id="diagramView" class="active" aria-pressed="true">Çizim pano</button><button id="photoView" aria-pressed="false">Gerçek pano</button><button id="jumpGT" style="background:#fff5da;border-color:#efcb78;color:#765014">GT uçlarına git</button><small id="viewHint" hidden>Pano ekrana sığar. Küçük uçlar için büyüt veya listeden seç; büyütülmüş panoyu sağa sola kaydırabilirsin. a/n ve PE sanal eğitim uçlarıdır.</small></div>
+ <div class="photo-tools" id="photoTools" hidden><div class="photo-zoom" role="group" aria-label="Pano yakınlaştırma"><button type="button" data-photo-zoom="1" aria-pressed="true">Ekrana sığdır</button><button type="button" data-photo-zoom="2" aria-pressed="false">2×</button><button type="button" data-photo-zoom="3" aria-pressed="false">3×</button></div><label class="photo-pick" for="photoPortPicker"><strong>Uç seç (dokunmak yerine)</strong><select id="photoPortPicker"><option value="">İlk ucu seç</option></select><span class="photo-selection" id="photoSelection" aria-live="polite"></span></label></div>
 </div>
 <div style="padding:8px 13px;background:#fff4d8;font-size:13px;color:#75540d;border-bottom:1px solid #ead69e">TEDAŞ s. 104 eğitim şeması esas alınır. Gerçek pano için üretici ve eğitmen referansı gerekir.</div>
 <div class="row" style="padding:0 12px 10px"><button id="quickCheck" class="primary" style="width:100%">Bağlantıyı kontrol et</button></div>
@@ -323,14 +347,20 @@ function snapshot(){history.push(wires.map(w=>({...w})));if(history.length>60)hi
 function title(id){return byId[id]?.full||id}
 function key(w){return [w.a,w.b].sort().join('|')}
 function hasReference(){return referenceMode==='standard'||reference.length>0}
-function setView(v){if(faultOpen)return;view=v;selected=null;render();}
+let photoZoom=1;
+function setPhotoZoom(z){if(view!=='photo'||faultOpen)return;const wrap=$('boardWrap'),board=$('board'),center=(wrap.scrollLeft+wrap.clientWidth/2)/Math.max(1,board.clientWidth);photoZoom=z;render();wrap.scrollLeft=z===1?0:Math.max(0,board.clientWidth*center-wrap.clientWidth/2);}
+function setView(v){if(faultOpen)return;view=v;selected=null;drag=null;preview=null;photoZoom=1;render();$('boardWrap').scrollLeft=0;}
+document.querySelectorAll('[data-photo-zoom]').forEach(b=>b.onclick=()=>setPhotoZoom(Number(b.dataset.photoZoom)));
+const photoPicker=$('photoPortPicker');
+for(const port of ports){const option=document.createElement('option');option.value=port.id;option.textContent=port.full;photoPicker.append(option);}
+photoPicker.onchange=()=>{const id=photoPicker.value;photoPicker.value='';if(id&&byId[id])tapPort(id);};
 $('diagramView').onclick=()=>setView('diagram');$('photoView').onclick=()=>setView('photo');$('jumpGT').onclick=()=>{if(faultOpen)return;$('p-vt2a').scrollIntoView({behavior:'smooth',block:'center',inline:'center'});};
 $('referenceMode').onchange=e=>{if(exam||power||faultOpen){render();return}referenceMode=e.target.value;tripped=false;selected=null;clearFeedback();message('Cevap anahtarı değiştirildi.');render()};
 $('scenario').onchange=e=>{if(exam||power||faultOpen){render();return}scenario=e.target.value;tripped=false;selected=null;clearFeedback();message('Alıştırma yükü değiştirildi.');render()};
 function displayPoint(p){if(view==='photo'){const xy=photoPoints[p.id];return {x:xy[0]/1222*100,y:xy[1]/1381*100}}return p}
 function locked(){if(faultOpen)return true;if(power){message('Kablo takıp sökmek için sanal şalteri kapat.');return true}return false}
 for(const p of ports){
- let b=document.createElement('button');b.type='button';b.className='port'+(p.upper?' upper':'')+(virtualPorts.has(p.id)?' virtual-port':'')+(p.id.startsWith('vt')?' vt-port':'')+(uncertainPorts.has(p.id)?' uncertain-port':'');b.id='p-'+p.id;b.dataset.port=p.id;b.style.left=p.x+'%';b.style.top=p.y+'%';b.style.setProperty('--port',p.color);b.setAttribute('aria-label',p.full);b.title=p.full;
+ let b=document.createElement('button');b.type='button';b.className='port'+(p.upper?' upper':'')+(virtualPorts.has(p.id)?' virtual-port':'')+(p.id.startsWith('vt')?' vt-port':'')+(uncertainPorts.has(p.id)?' uncertain-port':'');b.id='p-'+p.id;const xy=photoPoints[p.id];const gap=Math.min(...Object.entries(photoPoints).filter(([id])=>id!==p.id).map(([,q])=>Math.hypot(xy[0]-q[0],xy[1]-q[1])));b.style.setProperty('--photo-size',Math.min(3.2,gap/1222*72)+'%');b.dataset.port=p.id;b.style.left=p.x+'%';b.style.top=p.y+'%';b.style.setProperty('--port',p.color);b.setAttribute('aria-label',p.full);b.title=p.full;
  let lab=document.createElement('span');lab.className='p-label';lab.textContent=p.label;b.append(lab);
  let mark=document.createElement('span');mark.className='port-mark';b.append(mark);
  $('ports').append(b);
@@ -483,7 +513,7 @@ function render(){
  $('goodChip').hidden=!lastResult?.passed;$('jumpWrong').hidden=!lastResult?.wrong.length;
  $('quickCheck').disabled=!hasReference()||faultOpen;
  $('board').classList.toggle('delete-mode',mode==='remove');$('board').classList.toggle('locked',power);
- $('board').classList.toggle('photo-mode',view==='photo');$('boardWrap').classList.toggle('photo-scroll',view==='photo');$('viewHint').hidden=view!=='photo';
+ $('board').classList.toggle('photo-mode',view==='photo');$('boardWrap').classList.toggle('photo-scroll',view==='photo');$('viewHint').hidden=view!=='photo';$('photoTools').hidden=view!=='photo';$('board').style.setProperty('--photo-width',(photoZoom*100)+'%');document.querySelectorAll('[data-photo-zoom]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.photoZoom)===photoZoom)));photoPicker.disabled=power||faultOpen;photoPicker.options[0].textContent=mode==='remove'?'Sökülecek ucu seç':selected?'İkinci ucu seç':'İlk ucu seç';$('photoSelection').textContent=selected?'Seçili: '+title(selected):'';
  for(const [id,v] of [['diagramView','diagram'],['photoView','photo']]){$(id).classList.toggle('active',view===v);$(id).setAttribute('aria-pressed',String(view===v))}
  $('referenceMode').value=referenceMode;$('referenceMode').disabled=exam||power||faultOpen;$('scenario').value=scenario;$('scenario').disabled=exam||power||faultOpen;$('scenarioField').hidden=referenceMode!=='standard';$('standardSources').hidden=referenceMode!=='standard';
  $('photoMeter').textContent=tripped?'HATA':power?'OK':'— —';$('photoSwitchLabel').textContent=tripped?'0 · ATTI':power?'I · AÇIK':'0 · KAPALI';$('photoSwitch').setAttribute('aria-pressed',String(power));
