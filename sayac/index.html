@@ -174,12 +174,25 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
 .wire-item .result-tag{font-size:11px;font-weight:800;color:#a4242f;flex:none}
 .wire-item.feedback-unknown .result-tag{color:#795109}
 #quickCheck{background:#1261c4;color:#fff;border-color:#1261c4;min-height:42px}
-.tedas-reference{margin-bottom:12px}.tedas-reference summary{font-weight:750;cursor:pointer}.tedas-table{overflow-x:auto}.tedas-table table{width:100%;border-collapse:collapse;font-size:13px}.tedas-table th,.tedas-table td{padding:7px 5px;border-bottom:1px solid #dbe3ed;text-align:center}.tedas-table thead{background:#eaf0f8}.board:not(.photo-mode) #p-aux:after{content:'';position:absolute;left:50%;top:50%;width:clamp(100px,36vw,245px);height:5px;transform:translate(-50%,-50%);background:#dfbd29;z-index:-1;border-radius:3px;pointer-events:none}.board.photo-mode #p-m10 .p-label,.board.photo-mode #p-aux .p-label{display:block;background:#fff9dd;color:#263344;font-size:11px}.board.photo-mode #p-m10,.board.photo-mode #p-aux{border-style:dashed;background:var(--port)}.board.photo-mode #p-m10.connected,.board.photo-mode #p-aux.connected{background:var(--wire)}
+.tedas-reference{margin-bottom:12px}.tedas-reference summary{font-weight:750;cursor:pointer}.tedas-table{overflow-x:auto}.tedas-table table{width:100%;border-collapse:collapse;font-size:13px}.tedas-table th,.tedas-table td{padding:7px 5px;border-bottom:1px solid #dbe3ed;text-align:center}.tedas-table thead{background:#eaf0f8}.board.photo-mode #p-m10 .p-label,.board.photo-mode #p-aux .p-label{display:block;background:#fff9dd;color:#263344;font-size:11px}.board.photo-mode #p-m10,.board.photo-mode #p-aux{border-style:dashed;background:var(--port)}.board.photo-mode #p-m10.connected,.board.photo-mode #p-aux.connected{background:var(--wire)}
+
+/* The shared virtual PE terminal keeps its original ID and electrical model. */
+.board:not(.photo-mode){aspect-ratio:720/920}
+.board:not(.photo-mode) .loads{top:88%;height:11%}
+.board:not(.photo-mode) .load-box{top:90.5%;height:8%}
+.ground-strip{position:absolute;top:81.9%;height:5.6%;left:4.5%;width:91%;display:flex;align-items:center;gap:3%;padding:0 4%;border:2px solid #9e8b1a;border-radius:6px;background:repeating-linear-gradient(135deg,#e3efcf 0 13px,#fff0b0 13px 26px);color:#2b511b;box-shadow:0 1px 3px #122e2030;pointer-events:none}
+.ground-strip .ground-symbol{font-size:clamp(20px,5vw,40px);font-weight:900;line-height:1}
+.ground-strip strong,.ground-strip small{display:block;line-height:1.1;font-size:clamp(10px,2vw,15px)}
+.ground-strip small{font-size:clamp(8px,1.4vw,11px)}
+.board.photo-mode .ground-strip{display:none}
+.board:not(.photo-mode) #p-aux .p-label{display:none}
+.board #p-aux:not(.connected){background:repeating-linear-gradient(135deg,#e6c02d 0 5px,#68a04a 5px 10px);border:2px solid #655b1c}
+.board.photo-mode #p-aux .p-label{display:block;left:auto;right:0;transform:none;background:#fff5c9;color:#35501d;border:1px solid #a49940;padding:3px 6px;font-weight:900}
 </style>
 </head>
 <body>
 <header class="top"><div class="mark">ϟ</div><div><strong>Rıdvan EKAT</strong><small>Üç fazlı sayaç bağlantı simülatörü</small></div><div class="tag">Sanal deney seti</div></header>
-<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html?v=tedas104" aria-current="page">Akım trafosu (AT)</a><a class="gt-nav" href="gerilim.html?v=an48">Gerilim trafosu (GT) · 34,5 kV</a></nav>
+<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html?v=pe49" aria-current="page">Akım trafosu (AT)</a><a class="gt-nav" href="gerilim.html?v=an48">Gerilim trafosu (GT) · 34,5 kV</a></nav>
 <main>
 <section class="card">
 <div class="toolbar">
@@ -201,6 +214,7 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
  <div class="ct-group g1"><div class="section-label">AKIM TRAFOSU L1</div><div class="ct-device"><span>CT 1</span></div></div>
  <div class="ct-group g2"><div class="section-label">AKIM TRAFOSU L2</div><div class="ct-device"><span>CT 2</span></div></div>
  <div class="ct-group g3"><div class="section-label">AKIM TRAFOSU L3</div><div class="ct-device"><span>CT 3</span></div></div>
+ <div class="ground-strip"><span class="ground-symbol" aria-hidden="true">⏚</span><div><strong>TOPRAK BARASI (PE)</strong><small>AT L1 · L2 · L3 — ortak sanal PE</small></div></div>
  <div class="section-box loads"><div class="section-label" style="top:1%">YÜK BAĞLANTI NOKTALARI</div></div>
  <div class="load-box a">400 V</div><div class="load-box b">220 V</div><div class="load-box c">220 V</div><div class="load-box d">220 V</div>
  <button class="photo-switch" id="photoSwitch" aria-label="Fotoğraftaki sanal paket şalteri" aria-pressed="false"><span id="photoSwitchLabel">0 · KAPALI</span></button>
@@ -240,9 +254,9 @@ for(let i=1;i<=3;i++){
  add('ct'+i+'s1','S1',base,78.6,phaseColors[i-1],'CT L'+i+' S1');
  add('ct'+i+'s2','S2',base+20.5,78.6,phaseColors[i-1],'CT L'+i+' S2');
 }
-['L1','L2','L3','N'].forEach((l,i)=>add(l==='N'?'load400N':'load3'+l,l,9.8+i*6.3,92.35,phaseColors[i],'400 V '+l));
-for(let i=1;i<=3;i++){let base=39.3+(i-1)*20;add('load'+i+'L','L'+i,base,92.35,phaseColors[i-1],'220 V L'+i);add('load'+i+'N','N',base+9.7,92.35,phaseColors[3],'220 V L'+i+' N');}
-add('aux','Toprak barası',50,84.1,'#dfbd29','Sanal koruma topraklaması barası',true);
+['L1','L2','L3','N'].forEach((l,i)=>add(l==='N'?'load400N':'load3'+l,l,9.8+i*6.3,95.0,phaseColors[i],'400 V '+l));
+for(let i=1;i<=3;i++){let base=39.3+(i-1)*20;add('load'+i+'L','L'+i,base,95.0,phaseColors[i-1],'220 V L'+i);add('load'+i+'N','N',base+9.7,95.0,phaseColors[3],'220 V L'+i+' N');}
+add('aux','Toprak (PE)',83,84.7,'#dfbd29','Sanal koruma topraklaması barası (PE)',true);
 const photoPoints={outL1:[95,792],outL2:[141,792],outL3:[186,792],outN:[233,792],
 m1:[350,785],m2:[394,785],m3:[438,785],m4:[482,785],m5:[526,785],m6:[568,785],m7:[612,785],m8:[655,785],m9:[699,785],m10:[742,785],
 ct1p1:[248,1189],ct1p2:[382,1187],ct1s1:[296,1271],ct1s2:[339,1271],
