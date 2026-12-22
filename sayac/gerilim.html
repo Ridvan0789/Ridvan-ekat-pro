@@ -201,7 +201,7 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
 </head>
 <body>
 <header class="top"><div class="mark">ϟ</div><div><strong>Rıdvan EKAT</strong><small>Gerilim trafosu (GT) + akım trafosu (AT) deney panosu</small></div><div class="tag">Sanal deney seti</div></header>
-<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html?v=tedas104">Akım trafosu (AT)</a><a href="gerilim.html?v=tedas104" aria-current="page">Gerilim trafosu (GT) · 34,5 kV</a></nav>
+<nav class="lab-nav" aria-label="Deney seçimi"><a class="ekat-home" href="../">← EKAT Pro ana menü</a><a href="index.html?v=tedas104">Akım trafosu (AT)</a><a href="gerilim.html?v=tedas104-n" aria-current="page">Gerilim trafosu (GT) · 34,5 kV</a></nav>
 <main>
 <section class="card">
 <div class="toolbar">
@@ -242,7 +242,7 @@ main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-column
 </section>
 <aside class="sidebar">
  <div class="card side-card"><h2 class="side-title">Bağlantılar</h2><p class="side-muted">Her iki uç seçildiğinde kablo oluşturulur.</p><div class="stateline"><div><span id="count" class="counter">0</span> kablo</div><span class="pill" id="modeLabel">Alıştırma</span></div><div id="wireList" class="wire-list"><div class="empty">Henüz bağlantı yok.</div></div></div>
- <div class="card side-card photo-card" id="photoCard"><details id="tedasDetails" class="tedas-reference"><summary>TEDAŞ s. 104 — bağlantı referansı</summary><p class="side-muted">Sanal eğitim için kitap şemasının uç özeti.</p><div class="tedas-table"><table><thead><tr><th>Faz</th><th>AT S1</th><th>Gerilim</th><th>AT S2</th></tr></thead><tbody><tr><th>L1</th><td>1</td><td>GT a → 2</td><td>3</td></tr><tr><th>L2</th><td>4</td><td>GT a → 5</td><td>6</td></tr><tr><th>L3</th><td>7</td><td>GT a → 8</td><td>9</td></tr></tbody></table></div><p class="side-muted">AT: P1 faz girişi, P2 yük tarafı. GT: A faz tarafı, N ve n ortak koruma barası; sayaç 11 de aynı sanal düğümdedir. Üç AT S2 ucu ortak koruma barasına bağlıdır.</p></details><details id="photoDetails"><summary>Gönderdiğin bağlantı fotoğrafı</summary><img src="gt-referans.jpg" alt="Kablolar takılı durumdaki gerilim ve akım trafolu eğitim panosu" loading="lazy"><a href="gt-referans.jpg" target="_blank" rel="noopener">Fotoğrafı tam boy aç</a><p class="side-muted">Kabloların bazı uçları ve etiketleri iki fotoğrafta uyuşmuyor. Kesin sınav anahtarı için eğitmenin onayladığı bağlantıları sanal panoda kur ve kişisel referans olarak kaydet.</p></details></div>
+ <div class="card side-card photo-card" id="photoCard"><details id="tedasDetails" class="tedas-reference"><summary>TEDAŞ s. 104 — bağlantı referansı</summary><p class="side-muted">Sanal eğitim için kitap şemasının uç özeti.</p><div class="tedas-table"><table><thead><tr><th>Faz</th><th>AT S1</th><th>Gerilim</th><th>AT S2</th></tr></thead><tbody><tr><th>L1</th><td>1</td><td>GT a → 2</td><td>3</td></tr><tr><th>L2</th><td>4</td><td>GT a → 5</td><td>6</td></tr><tr><th>L3</th><td>7</td><td>GT a → 8</td><td>9</td></tr></tbody></table></div><p class="side-muted">AT: P1 faz girişi, P2 yük tarafı. GT: A faz tarafı, N ve n ortak koruma barası; sayaç 11 de aynı sanal düğümdedir. Üç AT S2 ucu ortak koruma barasına bağlıdır. Paket şalter N ucu, panodaki ek sanal nötr noktasıdır; kitap şemasında zorunlu değildir.</p></details><details id="photoDetails"><summary>Gönderdiğin bağlantı fotoğrafı</summary><img src="gt-referans.jpg" alt="Kablolar takılı durumdaki gerilim ve akım trafolu eğitim panosu" loading="lazy"><a href="gt-referans.jpg" target="_blank" rel="noopener">Fotoğrafı tam boy aç</a><p class="side-muted">Kabloların bazı uçları ve etiketleri iki fotoğrafta uyuşmuyor. Kesin sınav anahtarı için eğitmenin onayladığı bağlantıları sanal panoda kur ve kişisel referans olarak kaydet.</p></details></div>
  <div class="card side-card"><h2 class="side-title">Sınav ve kontrol</h2><p class="side-muted">Şalter açılınca bağlantılar seçili cevap anahtarıyla karşılaştırılır.</p>
  <div class="field"><label for="referenceMode">Cevap anahtarı</label><select id="referenceMode"><option value="standard">TEDAŞ s. 104 — AT + GT şeması</option><option value="personal">Eğitmenimin referansı</option></select></div>
  <div class="field" id="scenarioField" hidden><label for="scenario">Alıştırma</label><select id="scenario"><option value="400">Sanal AT + GT ölçüm örneği</option></select></div>
@@ -258,7 +258,8 @@ const ports=[];
 const add=(id,label,x,y,color,full,upper=false)=>ports.push({id,label,x,y,color,full,upper});
 const phaseColors=['#c82940','#17202c','#246dd6','#26834f'];
 ['L1','L2','L3'].forEach((l,i)=>add('out'+l,l,19+i*20.5,34.8,phaseColors[i],'Şalter '+l));
-add('outPE','Belirsiz',80.5,34.8,'#87919b','Fotoğraftaki etiketi doğrulanmamış uç');
+// Legacy port ID outPE is retained for existing saved wires; user identifies this as N.
+add('outPE','N',80.5,34.8,phaseColors[3],'Paket şalter nötr (N)');
 for(let i=1;i<=10;i++)add('m'+i,String(i===10?11:i),9.5+(i-1)*9,45.6,i===10?phaseColors[3]:phaseColors[Math.floor((i-1)/3)],'Sayaç '+(i===10?11:i));
 for(let i=1;i<=3;i++){
  const base=8.9+(i-1)*31;
@@ -280,8 +281,8 @@ ct2p1:[553,959],ct2p2:[723,959],ct2s1:[569,1053],ct2s2:[652,1053],
 ct3p1:[833,959],ct3p2:[1004,959],ct3s1:[860,1053],ct3s2:[937,1053],aux:[1110,1080],
 vt1a:[315,1209],vt1n:[392,1209],vt2a:[593,1208],vt2n:[669,1208],vt3a:[868,1207],vt3n:[943,1207],
 vt1A:[315,1324],vt1N:[392,1324],vt2A:[593,1324],vt2N:[669,1324],vt3A:[868,1324],vt3N:[943,1324],loadL1:[1074,1220],loadL2:[1117,1220],loadL3:[1158,1220]};
-const uncertainPorts=new Set(['outPE']);
-const virtualPorts=new Set(['ct1s1','ct1s2','ct2s1','ct2s2','ct3s1','ct3s2','aux','m10','vt1A','vt1N','vt2A','vt2N','vt3A','vt3N']);
+const uncertainPorts=new Set();
+const virtualPorts=new Set(['ct1s1','ct1s2','ct2s1','ct2s2','ct3s1','ct3s2','aux','outPE','m10','vt1A','vt1N','vt2A','vt2N','vt3A','vt3N']);
 // m10 is the legacy saved identifier for the tenth simulated point, labelled 11 in TEDAŞ.
 const byId=Object.fromEntries(ports.map(p=>[p.id,p]));
 const KEY='ridvan-ekat-gt-v1';
@@ -341,6 +342,9 @@ function standardGroups(){
 function compareStandard(){
  const groups=standardGroups(scenario),groupByPort={};
  groups.forEach((group,i)=>group.forEach(id=>groupByPort[id]=i));
+ // The trainer has an additional N terminal not drawn in the TEDAŞ example.
+ // It is accepted in the simulated common neutral node, but is not required to pass.
+ groupByPort.outPE=groupByPort.m10;
  const parent=Object.fromEntries(ports.map(p=>[p.id,p.id]));
  const find=id=>parent[id]===id?id:(parent[id]=find(parent[id]));
  const wrong=[],unassessed=[];
@@ -376,7 +380,7 @@ $('jumpWrong').onclick=jumpToIssue;
 function showResult(result,scroll=false){
  lastResult=result;issueCursor=0;
  const box=$('result');box.style.display='block';box.className='result '+(result.unassessed.length?'unknown':result.passed?'passed':'failed');
- const lines=[result.unassessed.length?'Etiketi belirsiz uç örnek anahtarda değerlendirilmez. Eğitmeninin referansını kullan veya bu uçtaki sanal kabloyu kaldır.':result.passed?'✓ Seçili sanal şemayla tam eşleşme!':'Referansla eşleşmeyen bağlantı var.', 'Puan: '+result.score+'/100','Doğru: '+result.matched+'/'+result.total,'Eksik: '+result.missed.length,'Farklı / fazla: '+result.wrong.length];
+ const lines=[result.unassessed.length?'Bu bağlantı örnek anahtarda doğrulanamadı.':result.passed?'✓ Seçili sanal şemayla tam eşleşme!':'Referansla eşleşmeyen bağlantı var.', 'Puan: '+result.score+'/100','Doğru: '+result.matched+'/'+result.total,'Eksik: '+result.missed.length,'Farklı / fazla: '+result.wrong.length];
  if(!exam){if(result.missed.length)lines.push('Eksikler:',...result.missed.map(w=>title(w.a)+' ↔ '+title(w.b)));if(result.wrong.length)lines.push('Farklılar:',...result.wrong.map(w=>title(w.a)+' ↔ '+title(w.b)))}
  box.textContent=lines.join('\n'); render(); if(scroll)box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -410,7 +414,7 @@ function toggleSwitch(){
  selected=null;if(power){power=false;tripped=false;message('Sanal şalter kapalı. Bağlantı yapabilirsin.');render();return}
  const result=compare();
  if(!result){message('Önce doğru bağlantıları referans olarak kaydet. Bu olmadan bağlantı doğruluğu değerlendirilemez.');$('reference').scrollIntoView({behavior:'smooth',block:'nearest'});return}
- if(result.unassessed.length){showResult(result,true);message('Etiketi belirsiz uç değerlendirilemiyor; sanal şalter açılmadı.');return}
+ if(result.unassessed.length){showResult(result,true);message('Bu bağlantı doğrulanamadı; sanal şalter açılmadı.');return}
  if(!result.passed){showFault(result);return}
  power=true;tripped=false;showResult(result);message('Başarılı! Bağlantıların seçili sanal referansla eşleşiyor.','success');render();
 }
